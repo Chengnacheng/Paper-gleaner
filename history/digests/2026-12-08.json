@@ -1,0 +1,1778 @@
+{
+  "day": "2026-12-08",
+  "generated_at": "2026-12-08T12:11:44.882909Z",
+  "overview": "今天的论文主要集中在目标检测与三维感知，重点涉及无人机、红外小目标和遥感等场景，也涵盖视觉语言模型的高效适配及跨相机、跨激光雷达配置泛化。值得注意的趋势是，合成数据研究正从扩大生成规模转向按检测器需求和错误反馈选择生成条件，同时更重视训练分布、标注约定与真实场景表现之间的关系。建议先读 [1]：它最贴近无人机检测，并通过外部评测表明，精选少量生成条件可以比使用全部条件获得更好的检测效果。",
+  "papers": [
+    {
+      "id": "2612.08738",
+      "title": "What Should We Generate for UAV Detection?",
+      "abstract": "Generative augmentation expands the environmental coverage for small unmanned aerial vehicle (UAV) detection, but semantically distinct conditions can produce similar changes in detector features. We propose a detector-guided framework for selecting which adverse conditions to combine for training. A two-stage decoupled generation pipeline separates background editing from source-UAV integration, enabling annotation reuse and providing a shared target reference across conditions. A frozen detector trained on clean images measures paired changes in context features. Their similarities guide backward greedy selection through a coverage-redundancy objective. Experiments with five candidate conditions and two detector architectures show that selected two- to four-condition sets achieve higher external mean AP than on clean images and all condition sets, while exceeding the expected AP of uniform random selection at the same subset size. For selected three-condition sets, paired comparisons over 13 training seeds show significant gains over Full generation of 1.29 AP points for RT-DETRv2-S and 0.74 points for YOLO11m. The RT-DETRv2-S gain also remains significant against Full generation with a matched clean/generated sampling ratio.",
+      "authors": [
+        "Mengzhe Shi",
+        "Yuran Wang",
+        "Wenxuan Liu",
+        "Zhaofei Yu"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8182,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7925,
+      "positive_score": 0.0258,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 9,
+      "matched_interests": [
+        "风格迁移与图像转换驱动的跨域检测",
+        "风格增强与域随机化",
+        "外观变换中的语义与边界框保持",
+        "跨域增强中的小目标细节保护",
+        "真实跨域检测评测与泛化机制分析"
+      ],
+      "reason": "通过背景编辑与源无人机集成解耦来复用标注，并依据检测器特征选择互补的恶劣条件，直接契合小目标检测的生成增强与外部环境泛化。论文还比较条件冗余、多随机种子及采样比例控制，但摘要未明确是否严格遵循单源域泛化协议。",
+      "tldr": "提出检测器引导的无人机生成增强条件选择框架，所选三条件组合在外部评测中相对全部条件生成使两种检测器分别提升1.29和0.74个AP点。",
+      "tags": [
+        "object-detection",
+        "generative-augmentation",
+        "domain-generalization",
+        "small-objects"
+      ]
+    },
+    {
+      "id": "2612.09967",
+      "title": "Crescent Moon: One-Pass Object Detection from a Small Vision-Language Model",
+      "abstract": "During pretraining, small vision-language models (VLMs) learn a visual understanding of the world, but due to the causal generation of responses VLMs are often too slow for object detection. Inspired by diffusion-based drafting for language models, we implement VLM object detection as a one-pass task: we add learnable slots to a frozen Moondream 2 model (1.9B), fill them in a single forward pass, and decode them through the model's existing representations. We train a set of low-rank adapters and a linear objectness head (predicting whether a slot holds an object) on 46k COCO and 17.7k teacher-labelled images. On our COCO val2017 evaluation split, Crescent Moon achieves 0.696 F1 at IoU 0.5 in 90 ms per image on one L40S, predicting across a fixed 80-class vocabulary without per-image class prompts. Moondream 3.1 (9.3B), prompted with the ground-truth classes present in each image, achieves 0.684 in 204 ms. On unseen Pascal VOC 2007, Crescent Moon scores 0.857 versus Moondream 3.1's 0.862 (50 ms vs. 96 ms). Contrary to a dedicated model such as YOLO11x, this detector is more robust to domain shift. Because its latency does not grow with the number of categories (90 ms/image on COCO and 104 ms/frame on two tested MOT17 street scenes on one L40S), it is practical for continuous detection on video streams. We found small-object recall to be worse than either Moondream model, but we can close this gap through tiling, which is a lever to trade off speed against recall.",
+      "authors": [
+        "Jakob Frick"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8684,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.8418,
+      "positive_score": 0.0266,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 8,
+      "matched_interests": [
+        "真实跨域检测评测与泛化机制分析"
+      ],
+      "reason": "论文报告了检测器在未见 Pascal VOC 和街景视频上的表现，并指出其比 YOLO11x 更抗域偏移，同时明确分析小目标召回不足及切片补救方案。它覆盖跨域检测与失败案例，但未采用风格增强，也未明确按单源域泛化协议训练。",
+      "tldr": "通过给冻结的小型视觉语言模型加入可学习槽位和低秩适配器，实现单次前向目标检测，在降低推理延迟的同时保持跨数据集表现，但小目标召回需要切片改善。",
+      "tags": [
+        "object-detection",
+        "domain-robustness",
+        "vlm",
+        "efficient-inference"
+      ]
+    },
+    {
+      "id": "2612.09726",
+      "title": "Lord of the Rigs: One Tokenizer to Drive Them All",
+      "abstract": "Vision-centric autonomous driving models are typically developed for fixed camera configurations, limiting their generalization to vehicles with different camera rigs. Existing geometry-based approaches rely on explicit spatial representations that constrain architectural scalability, while geometry-agnostic models often struggle with camera variations. We introduce LoRD, a scalable transformer-based scene tokenizer that encodes arbitrary camera configurations into a fixed-size set of latent tokens. LoRD operates on canonical virtual cameras to improve robustness to intrinsic variations . We pretrain it by combining geometry-aware pretraining with camera-rig augmentation to learn spatially grounded representations without explicit geometric transformations at inference. Our experiments demonstrate that LoRD significantly improves cross-rig generalization across three distinct downstream tasks: 3D object detection, BEV vehicle segmentation, and end-to-end trajectory planning, on real-world and synthetic datasets. The code is available at https://github.com/valeoai/lord.",
+      "authors": [
+        "Nicolas Sereyjol-Garros",
+        "Nermin Samet",
+        "Alexandre Boulch",
+        "Renaud Marlet",
+        "Vincent Lepetit"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8266,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.8,
+      "positive_score": 0.0266,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 7,
+      "matched_interests": [
+        "风格增强与域随机化",
+        "真实跨域检测评测与泛化机制分析"
+      ],
+      "reason": "通过相机配置增强和规范虚拟相机表征提高跨相机配置泛化，并在真实与合成数据上的三维检测等任务中验证，直接涉及输入域变化下的检测鲁棒性，且提供开源代码。不过增强针对相机几何而非外观风格，也未明确采用单源域泛化协议。",
+      "tldr": "LoRD 将任意相机配置编码为固定数量的场景令牌，结合几何预训练和相机配置增强，提升三维检测、BEV 分割和轨迹规划的跨配置泛化能力。",
+      "tags": [
+        "cross-rig-generalization",
+        "3d-detection",
+        "camera-augmentation",
+        "open-source"
+      ]
+    },
+    {
+      "id": "2612.09646",
+      "title": "FAINT: A Factor-Controlled Video Generator and Dataset for Infrared Small-Target Detection",
+      "abstract": "Understanding why an infrared small-target detector fails requires separating the effects of target contrast, size, motion, background and sensor noise. These conditions vary together in existing benchmarks, and most are absent from their annotations. We introduce FAINT, a configurable generator of infrared small-target video with sub-pixel target states, multiple mask conventions and per-frame records of the generation settings and measured output. It combines pixel-integrated target models with target-cleaned real backgrounds and solves target amplitude for a requested local contrast. The model is calibrated to apparent signatures in the available 8-bit imagery. Across the tested sensor-noise sweeps, median realised contrast remains within 2% of the request. Comparisons with real data assess contrast, peak signal-to-noise ratio and area separately for point and resolved targets. Five reproducible corpora provide 465,474 frames for evaluation and training. Using these data, we find that changing the mask convention alone causes 94.5% of predictions that exactly match one rule to fall below intersection-over-union 0.5 under another. Three-seed DNANet experiments also show that the preferred synthetic training distribution depends on the real test set. Restricting FAINT to bright targets raises mean recall on IRSTD-1k and NUAA-SIRST, while the full range performs better on point-dominated IRDST-real. Pre-training improves low-label NUAA-SIRST scores and reduces IRSTD-1k recall and mIoU. For temporal detection, training the public 40-frame DeepPro-Plus on FAINT improves zero-shot TSIRMT detection probability from 0.655 to 0.832 and reduces false-alarm pixels by 21.9 times relative to NUDT-MIRSDT training. These experiments show how controlled generation can help interpret annotation effects and training-data choices in IRST evaluation.",
+      "authors": [
+        "Hrishikesh Singh",
+        "Aarti Sharma",
+        "Millie Pant"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8069,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7804,
+      "positive_score": 0.0265,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 7,
+      "matched_interests": [
+        "风格增强与域随机化",
+        "跨域增强中的小目标细节保护",
+        "真实跨域检测评测与泛化机制分析"
+      ],
+      "reason": "通过可控生成器独立调节红外小目标的对比度、尺寸、运动、背景和噪声，并在真实测试集上分析合成训练分布的收益与负迁移，明显契合域随机化及泛化失败分析。亚像素目标建模和标注规则敏感性也值得关注，但并非标准框检测的单源域泛化或风格迁移方法。",
+      "tldr": "FAINT 提供可控红外小目标视频生成器和共 465,474 帧的五套可复现实验数据，揭示标注约定及合成训练分布会显著影响真实数据上的检测结果。",
+      "tags": [
+        "infrared-detection",
+        "synthetic-data",
+        "domain-randomization",
+        "small-targets"
+      ]
+    },
+    {
+      "id": "2612.09990",
+      "title": "SlideIt: Translating Generative Visual Intent into Parametric Structure-Preserving Photo Editing",
+      "abstract": "Instruction-based generative editors can give a photo almost any look from a text prompt or a reference image, but because they regenerate every pixel, they often distort textures and alter objects. Parametric tools such as Lightroom preserve the content by design, yet translating a desired look into their low-level controls takes expertise and time. Observing that generative editors already know how a look should appear, we introduce SlideIt, a method that translates their edits into 40 standard, resolution-independent photo-editing controls. SlideIt is trained only on the outputs of a generative editor through differentiable editing operations, without any ground-truth parameters. At inference, it turns a text prompt or a reference image into editable parameters, whose overall strength is set with a single slider while every individual control remains accessible. On a benchmark of 145 looks and over 60k image pairs, SlideIt outperforms existing color style transfer methods and approaches the style adherence of generative editors while preserving image structure much better. Code and data will be available upon acceptance.",
+      "authors": [
+        "Abril Pinyol",
+        "David Serrano-Lozano",
+        "Javier Vazquez-Corral",
+        "Ramon Baldrich"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8026,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7712,
+      "positive_score": 0.0313,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 7,
+      "matched_interests": [
+        "风格增强与域随机化",
+        "外观变换中的语义与边界框保持"
+      ],
+      "reason": "将生成式风格编辑转化为不改变空间结构的标准照片参数，直接契合外观风格变化时保护目标几何与纹理的需求，可作为检测风格增强的候选工具。但摘要未报告检测框、小目标细节或未知域检测收益。",
+      "tldr": "SlideIt 从生成编辑结果中学习预测40项可调照片参数，在大规模风格基准上接近生成编辑器的风格表现，同时明显改善图像结构保持。",
+      "tags": [
+        "style-transfer",
+        "parametric-editing",
+        "structure-preservation",
+        "augmentation"
+      ]
+    },
+    {
+      "id": "2612.08219",
+      "title": "TARPLE: Target-Aware Semantic Prompt Learning for Few-Shot Object Detection in Remote Sensing",
+      "abstract": "Vision-language models align visual and textual representations, yet prior remote sensing detection methods in low-label settings typically rely on either zero-shot text prompting or visual feature comparisons, rather than jointly leveraging both modalities. We introduce TARget-aware Prompt LEarning (TARPLE), which learns semantic prototypes adapted to target objects using the aligned vision and text encoders of a pretrained VLM for few-shot object detection. We further study richer semantic supervision through object descriptions and find that, while class labels alone perform best, description-based prototypes become increasingly effective with more visual examples. Second, we examine robustness to image degradations common in satellite imagery and find that semantic prototypes remain substantially more stable than visual prototypes. This robustness is associated with improved vision-language alignment, measured by the shift between learned and hand-crafted prompt embeddings relative to target-object images. Across four remote sensing benchmarks, TARPLE consistently improves few-shot detection, with particularly strong gains for fine-grained categories that are difficult to distinguish visually.",
+      "authors": [
+        "Madeline Anderson",
+        "Miriam Cha",
+        "Nathaniel Maidel",
+        "William T. Freeman",
+        "Sara Beery",
+        "J. Taylor Perron",
+        "Kerri Cahoy"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8339,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.8075,
+      "positive_score": 0.0265,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 6,
+      "matched_interests": [],
+      "reason": "研究遥感目标检测对图像退化的鲁棒性，并通过视觉语言对齐分析语义原型为何更稳定，与检测鲁棒性和机制分析有明确交集。但其主要设置是目标类别少样本学习，不是单源训练后泛化到未知域，也没有风格增强。",
+      "tldr": "TARPLE 利用视觉语言模型学习目标感知语义原型，在四个遥感少样本检测基准上提升性能，并显示语义原型比视觉原型更耐图像退化。",
+      "tags": [
+        "few-shot-detection",
+        "remote-sensing",
+        "prompt-learning",
+        "robustness"
+      ]
+    },
+    {
+      "id": "2612.11709",
+      "title": "WorldGround3D: Any-Prompt Monocular 3D Grounding in the Wild",
+      "abstract": "Driven by large-scale, multi-domain 3D data, recent monocular 3D detectors generalize across novel categories, scenes, and cameras. However, most only support simple, direct prompts (e.g., category names, points, boxes) to identify targets. Natural requests, by contrast, often specify targets implicitly: they describe objects by appearance and spatial relations, indicate them through intent, or compose multiple constraints that current detectors struggle to handle. To fill this gap, we present WorldGround3D, an any-prompt monocular 3D grounding system in-the-wild: given an image and a free-form language query, we identify all intended objects and predict their metric 3D boxes. To this end, we develop WorldGround3D-Engine to convert 3D detection annotations into referring and reasoning queries with verified target sets, constructing WorldGround3D-1M (over 1M training queries) and WorldGround3D-Bench, a 17K-query human-reviewed benchmark spanning appearance, spatial referring, intent, and compositional reasoning. Finally, we train WorldGround3D, a VLM-based model that interprets visual and language prompts and decodes the complete target set in parallel. WorldGround3D achieves leading results on WorldGround3D-Bench, outperforming the strongest baseline by 11.0 ODS. Notably, it also generalizes to conventional 3D detection: WorldGround3D remains on par with the state-of-the-art WildDet3D on Omni3D, while surpassing it on WildDet3D-Bench and in zero-shot transfer to unseen Argoverse 2 and ScanNet.",
+      "authors": [
+        "Shihao Wang",
+        "Zhiyuan Qi",
+        "Xinyu Wei",
+        "Yanjun Guo",
+        "Pengfei Wang",
+        "Xuyang Liu",
+        "Zhiding Yu",
+        "Lei Zhang"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.RO"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8314,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.804,
+      "positive_score": 0.0274,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 6,
+      "matched_interests": [
+        "真实跨域检测评测与泛化机制分析"
+      ],
+      "reason": "系统输出三维目标框，并报告对未见数据的零样本迁移及多个真实三维检测基准结果，与跨域检测评测有交集。其核心贡献仍是自由语言提示下的三维定位和推理，不是单源域泛化或风格驱动的增强。",
+      "tldr": "WorldGround3D 构建百万级三维指代表达数据及人工审核基准，用视觉语言模型并行预测语言指定目标的三维框，在新基准上领先最强基线 11.0 ODS，并保持常规三维检测和零样本迁移能力。",
+      "tags": [
+        "3d-detection",
+        "visual-grounding",
+        "zero-shot-transfer",
+        "vlm"
+      ]
+    },
+    {
+      "id": "2612.10540",
+      "title": "X-MOS: A Heterogeneous Cross-LiDAR Generalization Framework for Moving Object Segmentation",
+      "abstract": "Moving object segmentation (MOS) is foundational for autonomous vehicle safety. However, the increasing diversity of LiDAR sensors creates a significant domain shift problem, causing models trained on one sensor to perform poorly when deployed on another. A naive approach of training on combined data from heterogeneous sensors leads to a biased model that favors high-density sensors while failing on sparse, low-resolution sensors. To address this issue, we propose X-MOS, a novel generalization framework based on multi-teacher knowledge distillation. X-MOS generates sensor-specific expert teacher models and employs a sensor-aware knowledge distillation strategy. This strategy uses the sensor type as privileged information to activate the most appropriate teacher at each training step, providing unambiguous learning signals to a single student model. Extensive experiments on the HeLiMOS dataset, which comprises four different LiDAR sensors, demonstrate the effectiveness of our framework. X-MOS mitigates training bias and achieves an overall test mIoU of 0.717, outperforming both naive training and the best individual expert teacher. Notably, it more than doubles the performance on the most challenging low-channel sensor. Furthermore, our model exhibits strong zero-shot generalization to unseen datasets with similar sensor types. This work provides a robust and scalable methodology for achieving cross-sensor generalization, which is foundational for more practical and adaptable perception systems in autonomous driving.",
+      "authors": [
+        "Minjae Lee",
+        "Ilhwan Ha",
+        "Sang-Min Choi",
+        "Gun-Woo Kim",
+        "Suwon Lee"
+      ],
+      "categories": [
+        "cs.RO",
+        "cs.CV"
+      ],
+      "announce_type": "cross",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8184,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.793,
+      "positive_score": 0.0255,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 6,
+      "matched_interests": [],
+      "reason": "直接研究跨传感器域偏移，并分析多源混合训练对低密度传感器的偏置及未见数据集零样本迁移，值得作为跨域鲁棒性的邻近工作阅读。但任务是激光雷达运动目标分割，训练使用多种传感器数据，不符合单源图像目标检测设定。",
+      "tldr": "X-MOS 通过传感器专属教师和传感器感知蒸馏缓解异构激光雷达训练偏置，在 HeLiMOS 上达到 0.717 mIoU，并使最困难低线数传感器的性能提升超过一倍。",
+      "tags": [
+        "cross-sensor",
+        "knowledge-distillation",
+        "lidar-segmentation"
+      ]
+    },
+    {
+      "id": "2612.09394",
+      "title": "Self-Improving Agentic Data Generation",
+      "abstract": "We introduce ReAgent, an agentic framework that generates synthetic training data through a self-improving feedback loop. From as few as 50 labeled target-domain images, our approach generates a growing set of annotated visual examples tailored to improve the performance of a student model on a specific vision task. Our key insight is that a small dataset of real images can describe a target domain and provide a source of feedback for data generation. We use a vision-language agent to analyze the student's failures on these images, identify gaps in the synthetic data distribution, and iteratively improve its image generation prompts to target the conditions the student finds challenging. We also show that the same framework supports multiple tasks, including object detection, semantic segmentation, and classification. ReAgent outperforms previous dataset generation techniques, and student models trained with its synthetic data (guided by only 50 real examples) can match the performance of student models trained on 2000 (40x more) real images. Our approach for data generation automatically turns a small set of labeled example images into an efficient, task-specific vision model.",
+      "authors": [
+        "Andrew Y. Guo",
+        "Anagh Malik",
+        "Howard Xiao",
+        "Albert Y. Guo",
+        "Gordon Wetzstein",
+        "Kirakos N. Kutulakos",
+        "David B. Lindell"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8117,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7842,
+      "positive_score": 0.0274,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 6,
+      "matched_interests": [
+        "风格迁移与图像转换驱动的跨域检测"
+      ],
+      "reason": "利用学生模型失败反馈迭代生成带标注训练图像，并包含目标检测任务，对任务驱动的生成式数据增强有直接方法参考价值。但它依赖至少50张带标签目标域图像，不符合未知目标域、仅使用源域数据的核心设定。",
+      "tldr": "ReAgent根据少量目标域标注样本上的学生模型错误自动改进生成提示，合成数据训练的模型可达到使用2000张真实图像训练的模型水平。",
+      "tags": [
+        "synthetic-data",
+        "object-detection",
+        "agentic-generation",
+        "target-domain"
+      ]
+    },
+    {
+      "id": "2612.10546",
+      "title": "ProgStyle: Image Style Transfer via Progressive Filtering Attention",
+      "abstract": "Attention mechanisms have achieved remarkable results in image style transfer due to their ability to model long-range dependencies. However, this feature-intensive modeling paradigm suffers from two limitations. (1) It computes attention between content tokens and all style tokens, including irrelevant ones, leading to suboptimal stylization results. (2) Global attention introduces significant computational overhead due to its quadratic complexity. Therefore, accurately selecting style tokens relevant to the current content query while avoiding redundant similarity computations remains a key challenge. However, directly identifying the most relevant style tokens in a single step is difficult due to the complex content-style correspondence. To address this issue, we propose a Progressive Filtering Transformer (PFT), instantiated as ProgStyle, which progressively filters out irrelevant style tokens across stylization rounds via Progressive Filtering Attention (PFA). PFA links attention maps across adjacent rounds to improve the consistency of content-style matching, enabling the model to focus on more informative style tokens while suppressing irrelevant ones. As a result, ProgStyle reduces computational cost while improving stylization quality. Extensive qualitative and quantitative experiments demonstrate that ProgStyle outperforms state-of-the-art methods in both effectiveness and efficiency.",
+      "authors": [
+        "Hongda Liu",
+        "Xianke Qiang",
+        "Yang Yong",
+        "Yiyuan Xie",
+        "Yan Liu",
+        "Jun Huang",
+        "Ruihao Gong"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8086,
+      "coarse_match": "风格迁移与图像转换驱动的跨域检测",
+      "interest_score": 0.7783,
+      "positive_score": 0.0303,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 6,
+      "matched_interests": [
+        "风格迁移与图像转换驱动的跨域检测",
+        "风格增强与域随机化"
+      ],
+      "reason": "通过渐进筛选风格 token 改善内容与风格的匹配，并降低风格迁移计算开销，可作为检测训练中风格增强模块的候选。摘要未验证跨域检测收益，也未评估边界框、目标语义或小目标细节是否得到保持。",
+      "tldr": "ProgStyle 利用跨轮次关联的渐进过滤注意力剔除无关风格 token，在风格迁移质量和计算效率上优于所比较的方法。",
+      "tags": [
+        "style-transfer",
+        "attention",
+        "efficient-inference"
+      ]
+    }
+  ],
+  "others": [
+    {
+      "id": "2612.10200",
+      "title": "Light Shouldn't Distort Geometry in Feed-Forward 3D Reconstruction",
+      "abstract": "Multi-view 3D reconstruction models should ideally recover the underlying scene geometry regardless of lighting. However, varying illumination across views severely distorts the 3D geometry predicted by feed-forward models, even when the scene and camera poses remain fixed. Where does this geometric invariance break down? To find out, we systematically analyze how varying illumination affects geometry accuracy across recent feed-forward 3D reconstruction models. Across these models, we find that specific global attention layers are highly sensitive to illumination changes, shifting attention away from corresponding regions across views. Surprisingly, restoring patch queries, keys, and values in a single global attention layer can repair severely degenerate reconstructions, closing 76-88% of the camera pose accuracy gap on LightCity. Building on these findings, we train lightweight adapters in the illumination-sensitive global attention layers while keeping the backbones frozen. The resulting models substantially narrow the camera pose gap to uniform illumination across all four backbones, improve depth and point map accuracy even where these are never supervised, and generalize well to unseen datasets.",
+      "authors": [
+        "Chanyoung Kim",
+        "Donghyun Kim",
+        "Yilin Xu",
+        "Jooyoung Yoo",
+        "Shengze Wang",
+        "Joon-Seok Kim",
+        "Youngjoong Kwon"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8044,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.7772,
+      "positive_score": 0.0271,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 6,
+      "matched_interests": [
+        "真实跨域检测评测与泛化机制分析"
+      ],
+      "reason": "系统定位光照变化导致注意力对应关系失效的机制，并用冻结骨干上的轻量适配器改善未见数据集表现，对视觉跨域鲁棒性与机制分析有较强参考价值。不过任务是三维重建，未评测跨域目标检测。",
+      "tldr": "论文发现部分全局注意力层是光照扰动破坏三维几何的关键环节，并通过轻量适配器在四种骨干上改善位姿、深度和点图预测及跨数据集泛化。",
+      "tags": [
+        "illumination-robustness",
+        "attention-analysis",
+        "3d-reconstruction",
+        "adapters"
+      ]
+    },
+    {
+      "id": "2612.09492",
+      "title": "Unlocking the High-Noise Regime for Faithful Real-Image Recoloring",
+      "abstract": "Recoloring real images requires effective color changes while preserving object structure, texture, and material appearance. Training-free differential editing methods like FlowEdit can achieve more complete color changes in high-noise regime, but struggle to preserve consistency with the source image. To address this challenge, we reinterpret differential editing methods as target generation with an implicit source correction, revealing its role in preserving source image details. Building on this finding, we propose RecolorFlow, the first training-free and inversion-free method for real image recoloring. RecolorFlow retains the source correction and shares spatial attention from the source branch with the target branch to preserve attributes that should remain unchanged. This enables effective and fidelity recoloring in the high-noise regime. In addition, we use intermediate features to obtain a coarse object mask, restricting edits to the target region. We also construct Recolor-Bench, which covers diverse objects and scenes, to evaluate recoloring effectiveness and content preservation. Experiments demonstrate that RecolorFlow achieves effective recoloring while maintaining content consistency. The code and benchmark will be released at https://github.com/Liyuntong123/RecolorFlow.",
+      "authors": [
+        "Yuntong Li",
+        "Hengxing Liu",
+        "Hainuo Wang",
+        "Xiaojie Guo"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8034,
+      "coarse_match": "外观变换中的语义与边界框保持",
+      "interest_score": 0.7739,
+      "positive_score": 0.0295,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 6,
+      "matched_interests": [
+        "风格增强与域随机化",
+        "外观变换中的语义与边界框保持"
+      ],
+      "reason": "在改变颜色时共享源图空间注意力、保留源图纠正项，并用目标掩码约束编辑，适合作为结构保持型外观增强的候选方法。但论文只验证重着色与内容一致性，未证明检测框、小目标细节或跨域检测性能得到保持。",
+      "tldr": "RecolorFlow 通过源图纠正、空间注意力共享及区域约束，实现免训练、免反演的高噪声真实图像重着色，并构建基准验证改色效果与内容保持。",
+      "tags": [
+        "recoloring",
+        "structure-preservation",
+        "training-free",
+        "image-editing"
+      ]
+    },
+    {
+      "id": "2612.08125",
+      "title": "You Only Look Focused: Detector-Guided Region Allocation and Geometry-Driven Global Suppression",
+      "abstract": "In high-resolution object detection, downsampling erases small targets, while high native resolutions strain memory and degrade large-object accuracy under scale shift. Learned sparse-query and adaptive cropping require domain-specific training and often architectural coupling, whereas uniform slicers waste passes on empty background and split objects across tile borders. Dynamic slicers rely on confidence-ranked merging, and dense fusion needs pre-NMS tensors unavailable in query transformers and black-box APIs. Inside a crop, a detector can be locally accurate on a severed object yet blind to whether it extends past the border: local detection belongs to the model, whereas cross-view aggregation is a problem of geometric observability. We present YOLF (You Only Look Focused), a training-free inference framework coordinating region allocation and global suppression from decoded boxes and crop coordinates alone, keeping weights and per-pass decoding untouched. YOLF allocates computation coarse-to-fine via a global pass, a boundary-shifted coverage grid, and uncertainty-guided zoom crops, then reconciles candidates via interior-border filtering (Stage 4), Geometric NMS (GNMS), and a full-frame scale rule (Base Trust). With defaults fixed on a disjoint 500-image VisDrone-dev split, YOLF outperforms SAHI-NMS by +2.7 to +5.1 AP and SCAHI by +2.3 to +5.2 AP across five architectures on VisDrone-val. On domain-trained aerial weights, it keeps +12.0 and +8.5 AP_l above SAHI-NMS at 1.8x-1.9x lower latency, and on COCO val2017 avoids tiled drops (50.6 vs. 50.3 AP single-pass). On identical external SAHI proposals, our suppression cuts Fragment Survival Rate by 2.6x (24.2% to 9.3%) and adds +1.9 AP@500 over SAHI-NMS (+1.2 over DAHI CMA-NMS, +11.4 on MOT17Det), while halving near-seam fragments vs. Ultralytics-Cut (5.8% vs. 11.8% within 32 px).",
+      "authors": [
+        "Priyangshu Mukherjee",
+        "Rao Kumar Shrinidhi Reddy",
+        "Ankitha Hathwar T N",
+        "S. H. Shabbeer Basha"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8558,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.8287,
+      "positive_score": 0.0271,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 5,
+      "matched_interests": [],
+      "reason": "训练无关的自适应切片与几何抑制直接处理小目标下采样损失、裁剪边界截断和跨视图框融合，可作为跨域检测的推理补充。但这里的小目标保护发生在推理切片中，而非风格变换或跨域增强，摘要也未验证未知域泛化。",
+      "tldr": "YOLF 仅依赖解码框和裁剪坐标分配多尺度推理区域并进行几何去重，在 VisDrone 的五种架构上较 SAHI-NMS 提升 2.7–5.1 AP。",
+      "tags": [
+        "object-detection",
+        "small-objects",
+        "tiled-inference",
+        "geometric-nms"
+      ]
+    },
+    {
+      "id": "2612.09282",
+      "title": "Beyond People and Vehicles: Generalizable Video Re-Identification of Everyday Objects",
+      "abstract": "Re-identification (ReID) has advanced substantially for predefined classes such as persons and vehicles, yet open-world video analysis demands generic object ReID without prior knowledge of object category. This is exemplified by everyday objects carried by people, where the same object instance may reappear with a different carrier and at a different range. Existing object ReID benchmarks and generalizable methods are limited to still images, while video ReID methods typically target a single predefined class, such as person or vehicle. We introduce PAIReD, a synthetic video benchmark that pairs each object identity with different human carriers, spanning 300 identities, 21 object categories, and 1,200 video tracklets. We further propose HyperReID, which performs category-agnostic feature adaptation while preserving a shared embedding space across all objects, allowing it to generalize to unseen object categories. Specifically, it uses shared adapters to represent an unseen category as a mixture of features from known categories. Operating on localized tracklets without category labels or support examples, HyperReID achieves 42.5% Rank-1 accuracy and 37.0% mAP on PAIReD, relative improvements of 15.4% and 11.4% respectively. Moreover, when trained solely on our synthetic dataset PAIReD, HyperReID achieves the best results on real-world object ReID datasets, demonstrating strong synthetic-to-real generalization. https://susimroy.github.io/PAIReD-website",
+      "authors": [
+        "Susim Roy",
+        "Nikhil Kumar Jangamreddy",
+        "Vishal M. Patel"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8516,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.824,
+      "positive_score": 0.0277,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 5,
+      "matched_interests": [],
+      "reason": "仅用合成视频训练并迁移到真实数据的实验，与视觉跨域鲁棒性有方法和评测层面的交集。不过其任务是已定位轨迹上的实例重识别，而非目标检测，也没有研究风格增强或边界框保持。",
+      "tldr": "论文提出日常物体合成视频重识别基准 PAIReD 和共享适配器方法 HyperReID，提升未见类别识别，并在仅用合成数据训练时取得较强的真实数据迁移表现。",
+      "tags": [
+        "object-reid",
+        "synthetic-to-real",
+        "video",
+        "generalization"
+      ]
+    },
+    {
+      "id": "2612.09671",
+      "title": "SAKI: A Zero-Reference Scene-Adaptive Auto-Tuning Framework for Image Signal Processing and Photo Retouching",
+      "abstract": "Image signal processing (ISP) and photo retouching operate on images from diverse cameras and photo collections, making generalization across these domains an important requirement. Yet many existing methods learn from domain-specific target images, limiting their generalization across domains. In this work, we propose SAKI, a zero-reference scene-adaptive auto-tuning framework. By formulating expert adjustment as a per-image optimization problem, SAKI bridges perceptual quality priors with interpretable renderer parameters. This design enables cross-domain tuning via gradient ascent, bypassing the need for dataset-specific target images or paired ground truths. For efficient deployment, we distill this per-image tuning capability into a predictor trained on unlabeled images that infers scene-adaptive settings in a single forward pass. On our cross-domain benchmark spanning DSLR photography, smartphone imaging, and portrait retouching, both modes outperform all baselines in cross-domain averages on all four full-reference and both no-reference metrics. In a three-alternative forced-choice user study against the two strongest baselines, SAKI accounts for 54.2% and 61.6% of user preferences for ISP tuning and photo retouching, respectively. Project page: https://ntuneillee.github.io/research/saki/",
+      "authors": [
+        "Chih-Heng Chang",
+        "Yuan-Kang Lee",
+        "Kuan-Lin Chen",
+        "Jian-Jiun Ding"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8247,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.7945,
+      "positive_score": 0.0301,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 5,
+      "matched_interests": [
+        "风格迁移与图像转换驱动的跨域检测"
+      ],
+      "reason": "通过无参考、逐图优化实现跨相机域的外观调整，可为跨域检测中的图像预处理或外观增强提供方法参考。但论文评测的是成像与修图质量，没有验证检测泛化、边界框或小目标细节保持。",
+      "tldr": "SAKI 将图像调参建模为感知先验驱动的逐图优化，并蒸馏为单次前向预测器，在跨相机修图基准的六项质量指标上均优于基线。",
+      "tags": [
+        "image-enhancement",
+        "cross-domain",
+        "zero-reference"
+      ]
+    },
+    {
+      "id": "2612.08290",
+      "title": "Frozen-Backbone Adaptation: An Empirical Study of Component Substitution in a Pretrained Deraining Network",
+      "abstract": "Rain degrades the camera images that driving perception relies on, and improving a deraining model usually means retraining it end to end, which is costly. We introduce Frozen-Backbone Adaptation (FBA), a parameter-efficient protocol that keeps a pretrained deraining backbone fixed and replaces only a recurring local component with a lightweight adapter. Using RAINet as the frozen backbone, we evaluate convolutional, attention-based, fusion-based, and multi-scale adapters under a shared frozen-backbone protocol. On Rain100L, the Directional, Dynamic Multi-Dilation, and Deformable adapters perform comparably (within 0.07 dB); deformable adaptation improves PSNR from 37.85 dB to 39.05 dB while training only 219K adapter parameters, compared with 2.7M total parameters in the pretrained backbone. Zero-shot transfer and target-domain adaptation on Rain100H and CDD11 show that no single adapter dominates: the best adapter family depends on whether the rain is sparse, dense, or combined with other degradations. Exploratory experiments on OneRestore further examine adapter insertion in a different frozen backbone, while broader cross-backbone validation remains future work. Code: https://github.com/ToyioUdoete/Frozen-Backbone-Adaptation",
+      "authors": [
+        "Toyiomfon O. Udoete",
+        "Alisha Khan",
+        "Sudipa Roy",
+        "Judith N. Njoku",
+        "Diksha Shukla"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8217,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7928,
+      "positive_score": 0.0289,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 5,
+      "matched_interests": [],
+      "reason": "雨天退化处理、零样本跨数据集迁移及不同退化下适配器优劣分析，对研究天气域偏移和低成本鲁棒性提升有参考价值。但其任务是图像去雨，未报告检测性能或增强后的目标细节保持。",
+      "tldr": "FBA 冻结去雨主干并仅训练轻量适配器，以 219K 可训练参数将 PSNR 从 37.85 提升至 39.05 dB，同时发现不同雨况下没有统一最优的适配器。",
+      "tags": [
+        "deraining",
+        "parameter-efficient",
+        "domain-transfer"
+      ]
+    },
+    {
+      "id": "2612.09727",
+      "title": "Response-Guided Content Takeover for Multimodal Object Tracking under Abrupt Illumination Degradation",
+      "abstract": "We propose response-guided content takeover to sustain multimodal object tracking when RGB input abruptly fails. The method dynamically shifts template and search content toward depth and thermal observations and stabilizes this transition through temporal gating, with pretrained tracker parameters frozen. Across 100 RGBDT500 sequences under 12 controlled conditions, event-window intersection over union (IoU) reaches 0.512 under blackout and 0.514 under severe overexposure. These scores exceed the highest baseline scores by 0.110 and 0.091, respectively. On DepthTrack, overall F-score increases from 0.5180 to 0.5312 relative to the same-backbone baseline, with a paired 95% confidence interval above zero. F-score on the dark-scene attribute increases by 9.52 percentage points. RGBT234 and LasHeR show small observed AUC gains, with paired intervals spanning zero. These results establish a tracking benefit under severe controlled exposure degradation and a positive effect on natural DepthTrack sequences. Code for the trimodal controlled experiments is publicly available at https://github.com/wangyanze123456/rdtnew.",
+      "authors": [
+        "Yanze Wang",
+        "Jinxu Huo",
+        "Jie Li",
+        "Mandong Hu"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8203,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.7917,
+      "positive_score": 0.0286,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 5,
+      "matched_interests": [],
+      "reason": "针对突发黑暗与过曝开展受控测试和自然场景评测，并报告置信区间及收益不显著的情形，符合对视觉鲁棒性与评测可信度的关注。但方法依赖深度和热成像补偿，研究对象是多模态跟踪而非单源检测泛化。",
+      "tldr": "该方法冻结跟踪器，以响应引导和时序门控将内容切换至深度及热成像，在严重曝光退化和 DepthTrack 上取得提升，但在另外两个基准上收益不显著。",
+      "tags": [
+        "multimodal-tracking",
+        "illumination-robustness",
+        "frozen-model"
+      ]
+    },
+    {
+      "id": "2612.08699",
+      "title": "Ordinally Referenced Image Editing: ORIE-Bench and the MorEdit Verification-Guided Agent",
+      "abstract": "Instruction-guided image editors can produce plausible results while changing the wrong member of a repeated category. This failure reveals a gap in current evaluation, which often overlooks whether the intended source instance was edited. We formulate Ordinally Referenced Image Editing (ORIE), where targets are identified by category, spatial order, and rank, and correctness jointly requires target assignment, edit fulfillment, content preservation, and perceptual quality. We introduce ORIE-25K, a multi-category dataset, and ORIE-Bench, a person-centered benchmark that evaluates both individual criteria and their joint satisfaction. We further present MorEdit, a verification-guided agent that grounds ordinal referents, performs localized edits, and uses structured quality assurance with bounded recovery. Across single- and multi-target settings, MorEdit achieves the strongest joint success among the evaluated general-purpose and target-aware editors. Ablation and transfer studies support its design and cross-category behavior, while blinded human judgments corroborate the evaluation and favor MorEdit. Together, our framework makes source-relative target identity measurable, advancing reliable image editing in scenes with repeated instances.",
+      "authors": [
+        "Xiaohaoyang Lei",
+        "Kai Cheng",
+        "Haojie Li",
+        "Kai Ma",
+        "Cunjian Chen"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.809,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7784,
+      "positive_score": 0.0306,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 5,
+      "matched_interests": [
+        "外观变换中的语义与边界框保持"
+      ],
+      "reason": "评估局部编辑是否命中指定实例并保留其他内容，且通过定位、验证和有限重试提高编辑可靠性，可借鉴于检测增强中的实例语义保持。但论文未直接验证边界框保持、小目标细节或跨域检测收益。",
+      "tldr": "论文提出按类别、空间顺序和序号指定编辑对象的数据集与基准，并用验证引导的MorEdit代理取得被评估编辑器中最高的联合成功率。",
+      "tags": [
+        "image-editing",
+        "content-preservation",
+        "instance-grounding",
+        "benchmark"
+      ]
+    },
+    {
+      "id": "2612.08927",
+      "title": "When Models Fail Together: Measuring Cross-Model Failure Universality in Image Classification",
+      "abstract": "Image classifiers with similar accuracy can make the same mistakes or different ones, and an accuracy table cannot tell which. We study failure universality: the fraction of images that every model in a suite misclassifies. Across twelve ImageNet classifiers, 6.91% of validation images (3,456) are misclassified by all twelve. Even after conditioning on each class's difficulty, this is about 270x more than independence predicts (the enrichment grows with suite size, from 2.4x for pairs), and the excess persists across 45 ImageNet-C conditions on a matched seven-model suite. The tail is not recovered by ensembling (1 of 3,456 at top-1), and a blind two-annotator audit with a control sample finds label-space ambiguity in 56.7% of universal failures versus 34.0% of ordinary errors.",
+      "authors": [
+        "Sarthak Chauhan"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8073,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.7807,
+      "positive_score": 0.0266,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 5,
+      "matched_interests": [],
+      "reason": "在 ImageNet 及 ImageNet-C 扰动条件下分析不同分类器共同失败的样本，并通过人工审查探究标签歧义，契合对视觉鲁棒性和失败机制的关注。但任务是分类，未研究跨域检测或单源泛化方法。",
+      "tldr": "论文发现十二个分类器共同误判的图像占 ImageNet 验证集的 6.91%，共同失败显著高于独立假设预测，且通常无法靠集成消除。",
+      "tags": [
+        "robustness",
+        "failure-analysis",
+        "image-classification"
+      ]
+    },
+    {
+      "id": "2612.10905",
+      "title": "Beyond Class Balance: Concept-Aware Coreset Selection for Object Detection",
+      "abstract": "Training object detectors on large-scale datasets incurs substantial computational and storage costs. Coreset selection reduces these costs by identifying compact subsets that retain most of the full dataset's utility. However, many existing methods emphasize image-level representativeness or class balance, providing limited control over intra-class variations in appearance, viewpoint, scale, context, frequency, and learning difficulty. We propose ConCore, a concept-aware coreset selection framework that preserves informative intra-class structure under limited image budgets. ConCore uses a frozen visual foundation model to extract object-level representations and discovers concepts independently within each class. A normalized participation ratio (NPR) captures class-specific intrinsic feature dimensionality to determine concept granularity, while frequency-normalized concept difficulty (FNCD) identifies concepts that are disproportionately difficult relative to their frequency. ConCore first selects a compact subset to maximize concept coverage, then allocates the remaining budget to images yielding the largest marginal reduction in difficulty-weighted residual concept risk. This diminishing-returns objective prioritizes difficult and underrepresented concepts while suppressing redundancy, without manually tuned trade-off weights. Experiments across datasets, budgets, and detector architectures show that ConCore consistently outperforms random sampling, class-balanced selection, and existing coreset methods, particularly under small budgets.",
+      "authors": [
+        "Zhaoyang Wang",
+        "Haiyong Chen",
+        "Binyi Su",
+        "Yining Wang",
+        "Dongying Li",
+        "Xinwei Lyu"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8646,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.8384,
+      "positive_score": 0.0262,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [],
+      "reason": "通过覆盖类内外观、尺度和困难概念来挑选检测训练子集，对低成本实验和训练数据多样性有参考价值。但摘要没有跨域检测评测、未知域泛化或风格增强，主要解决数据选择效率。",
+      "tldr": "ConCore 利用冻结视觉基础模型发现类内概念，联合概念覆盖与困难程度选择紧凑训练集，在多个数据集、预算和检测架构上优于随机及类别均衡采样。",
+      "tags": [
+        "object-detection",
+        "coreset-selection",
+        "data-efficiency"
+      ]
+    },
+    {
+      "id": "2612.09655",
+      "title": "Judge Before You Train: Selecting Label-Correct Synthetic Data with a VLM",
+      "abstract": "Image generation models are increasingly used to produce training data for classification tasks in which real data is scarce. Yet generated images do not always show the class they were generated for, and a classifier trained on them learns from the wrong examples. Such failures are common in fine-grained recognition, where classes differ by subtle cues and only a few real shots are available. Existing methods improve the generator or its prompts, but train on every image they sample. We instead select which generated images to train on. We sample a pool larger than the training budget, and greedily select the subset that jointly maximizes label correctness and visual diversity. To judge label correctness without a classifier of the target classes, which is the model we aim to train, we leverage vision-language models (VLMs), which bring broad prior knowledge. An off-the-shelf VLM is already a strong judge, and contrasting in-context examples drawn from the few real shots make it stronger. We show that a classifier trained with our selected images outperforms one trained on a random selection of generated images. On top of two few-shot generators, our selection improves the mean accuracy of three classification backbones in every setting, by 0.4-2.0 points with 5 real shots, and by 3.1 points with 2 for a ResNet-50. It also improves VLMs fine-tuned as the classifiers, by up to 4.7 points. The fewer the real shots, the more selection helps, and a selected subset often outperforms larger pools.",
+      "authors": [
+        "Liav Hen",
+        "Omer Sela",
+        "Avi Ben-Cohen",
+        "Kfir Karmon",
+        "Yochai Zvik",
+        "Sagie Benaim",
+        "Inbar Huberman-Spiegelglas"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8331,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.8055,
+      "positive_score": 0.0276,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [],
+      "reason": "利用视觉语言模型筛除合成图像的类别语义错误，可为生成式增强的数据质量控制提供借鉴。但论文实验针对少样本分类，没有外观变换中的框保持、小目标细节保护或跨域检测结果。",
+      "tldr": "论文通过视觉语言模型评估标签正确性，并联合视觉多样性筛选生成训练图像，在多个少样本分类设置中稳定优于随机选择，最高带来 4.7 个百分点提升。",
+      "tags": [
+        "synthetic-data",
+        "data-selection",
+        "vlm",
+        "few-shot-classification"
+      ]
+    },
+    {
+      "id": "2612.08545",
+      "title": "Counterfactual Concept Edits for Grounded Analysis of Representations and Steering in Vision Models",
+      "abstract": "Vision foundation models such as CLIP, DINOv2 and SigLIP can encode biases and rely on spurious features. Steering addresses this by editing internal representations at inference time to add or remove a concept. However, steering is often unreliable, as an intervention that works on some inputs has little effect on others or even degrades the model's output. These failures are hard to diagnose, as no ground truth exists for the correctly steered representation of a given image. To provide this ground truth, we introduce the Visual Minimal Concept Editing (VMCE) protocol, which edits real images with instruction-based editing models and, through sampling and verification, yields counterfactuals that differ only in a single defined concept. On a counterfactual dataset built from CelebA, we find that a concept is carried by the direction, not the magnitude, of the shift between an image and its counterfactual in activation space. This direction varies with the source image, so no single steering vector captures the concept. We therefore propose Local DiffMean, which weights per-sample directions by proximity to the input and, without learned parameters, matches a gradient-trained MLP while outperforming all other evaluated steering methods. At intermediate layers, concepts are already linearly decodable from the CLS (or pooled) token, yet even ground-truth directions barely change the output, as later layers largely undo the intervention.",
+      "authors": [
+        "Vladimir Zaigrajew",
+        "Maximilian Dreyer",
+        "Marcin Jachmann",
+        "Wojciech Samek",
+        "Przemys{\\l}aw Biecek"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8213,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7926,
+      "positive_score": 0.0288,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [
+        "外观变换中的语义与边界框保持"
+      ],
+      "reason": "通过采样与验证构造仅改变单一概念的反事实图像，可为外观增强中的语义保真验证提供参考，其对伪相关和干预失效的分析也有启发。但实验聚焦人脸概念与内部表示操控，不涉及边界框保持或跨域检测。",
+      "tldr": "论文提出最小概念编辑协议，发现概念对应的激活变化方向依赖输入，并以无可学习参数的 Local DiffMean 改善表示操控，同时揭示后续网络层会抵消中间层干预。",
+      "tags": [
+        "counterfactual-editing",
+        "representation-analysis",
+        "model-steering"
+      ]
+    },
+    {
+      "id": "2612.11259",
+      "title": "OSG: Training-Free Objectness, Semantics, and Geometry Fusion for Zero-Shot Referring Expression Comprehension",
+      "abstract": "Referring expression comprehension aims to localize target objects in images based on natural language descriptions. In the zero-shot setting where no task-specific training is allowed, existing approaches often suffer from critical limitations: open-vocabulary detectors tend to generate visually salient but semantically irrelevant proposals, while vision-language models align well with semantics yet fail to resolve spatial ambiguities. To address the issues, we propose a training-free objectness, semantics, and geometry fusion strategy, namely OSG, for zero-shot REC that leverages pretrained vision-language models without any task-specific fine-tuning. Our method first employs an open-vocabulary detector to generate candidate regions, then evaluates the relevance of each region to the query expression using three complementary measure metrics: (1) detection confidence indicating objectness, (2) image-text matching scores from vision-language models, and (3) spatial plausibility from a lightweight geometry-aware reasoning model. In addition, we also propose a plug-and-play score fusion strategy that estimates the reliability of the scoring model through two statistics: discrimination deviation, indicating the confidence of the model in distinguishing candidate scores, and model independence, indicating its informational complementarity. Extensive experiments on RefCOCO/+/g datasets show that our method outperforms prior state-of-the-art methods by a large margin.",
+      "authors": [
+        "Lin Zhu",
+        "Junbo Wang",
+        "Yuke Li",
+        "Yining Zhu",
+        "Binyi Bai",
+        "Hongsong Wang"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8196,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.792,
+      "positive_score": 0.0276,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [],
+      "reason": "方法使用开放词汇检测器生成目标框，并融合语义与空间几何分数，与目标定位和检测候选框重排序存在交集。但零样本指代表达理解不等于未知域泛化，摘要未研究风格偏移或跨域检测。",
+      "tldr": "OSG 无需任务训练，通过可靠性感知地融合目标性、图文语义和空间几何分数，在 RefCOCO 系列零样本定位基准上显著超过此前方法。",
+      "tags": [
+        "referring-expression",
+        "training-free",
+        "score-fusion"
+      ]
+    },
+    {
+      "id": "2612.10504",
+      "title": "Revealing Object Localization Mechanisms via Implicit Coordinates and Scale in LVLMs",
+      "abstract": "Understanding object position and image scale is fundamental to object localization in Large Vision-Language Models (LVLMs). Yet, how they encode such spatial information is still not well understood. In this paper, we uncover two distinct mechanisms underlying these spatial attributes. We show that object position is encoded by a sparse subset of visual tokens. Through theoretical analysis of Rotary Position Embeddings (RoPE), we identify an implicit coordinate system whose real- and imaginary-axis references can be determined in closed form. The corresponding visual tokens, termed Implicit Visual Coordinates (IVC), play a crucial role in localization: removing background tokens substantially degrades grounding accuracy, while reinstating only the 10% of IVC tokens largely recovers the performance. In contrast, image scale is encoded through the absolute position embeddings (abs-PE) of the vision encoder rather than a specific subset of tokens. Padding the input image systematically contracts predicted bounding boxes. This effect persists even after padding tokens are removed. Remapping the abs-PE of retained tokens to the original unpadded grid restores the correct scale. Based on these findings, we develop IVC-Prune, a training-free, prompt-aware token pruning method that preserves both semantically relevant foreground and IVC tokens. Across five representative LVLMs and twenty benchmarks, IVC-Prune removes 50% of visual tokens while retaining over 99% of vanilla performance. We further extend the approach to video with IVC-Prune+, which adaptively allocates the token budget across frames and achieves vanilla accuracy using only 10% of the visual tokens. The source code is available at https://github.com/sunzc-sunny/IVC-Prune-Plus.",
+      "authors": [
+        "Zhichao Sun",
+        "Yidong Ma",
+        "Gang Liu",
+        "Feilong Chen",
+        "Fenglong Xie",
+        "Yibo Chen",
+        "Xu Tang",
+        "Yao Hu",
+        "Yongchao Xu"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8097,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.7829,
+      "positive_score": 0.0268,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [],
+      "reason": "揭示填充和位置编码如何导致预测边界框收缩，对理解图像变换引起的定位失真有参考价值。但研究重点是视觉语言模型的定位机制与令牌剪枝，不是风格变换中的标注保持或检测器跨域鲁棒性。",
+      "tldr": "论文识别视觉语言模型中编码位置与尺度的不同机制，并据此提出IVC-Prune，在移除50%视觉令牌时保留超过99%的原始性能。",
+      "tags": [
+        "object-localization",
+        "positional-encoding",
+        "token-pruning",
+        "vision-language"
+      ]
+    },
+    {
+      "id": "2612.10368",
+      "title": "Post-Hoc Domain-Specific Subject Refinement for Generated Commercial Imagery",
+      "abstract": "Subject-driven image generation is a core need in commercial production. While recent image generation and editing models can produce realistic commercial imagery, their outputs are often unusable in practice due to inconsistent fine-grained subject details such as logos, text, and materials. We therefore treat subject correction as a problem in its own right. Given a generated image with acceptable layout, pose, and background, we refine only the subject-specific errors, guided by a reference. We argue that what matters is not architecture but supervision data: what a model should correct and preserve can be shaped directly through how its training data is built. We propose a reusable triplet data construction paradigm that organizes heterogeneous sources into a unified supervision format. This formulation enables a lightweight post-hoc refiner to learn both reference-guided subject correction and preservation of accepted scene content. We instantiate the refiner using an existing OminiControl/FLUX.1-dev backbone with LoRA, without task-specific modules, auxiliary losses, or inference-time spatial guidance. Experiments on controlled test cases and real upstream-generator failures show that domain-aligned triplet supervision yields the best foreground correction while keeping background drift comparable to mask-restricted methods, across product appearance, transparent objects, and illumination mismatch.",
+      "authors": [
+        "Qiqi Gao",
+        "Jiafeng Mao",
+        "Xingchao Yang"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8051,
+      "coarse_match": "风格迁移与图像转换驱动的跨域检测",
+      "interest_score": 0.7759,
+      "positive_score": 0.0293,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [
+        "外观变换中的语义与边界框保持"
+      ],
+      "reason": "通过参考图引导的局部修正恢复标志、文字和材质细节，同时抑制背景漂移，可为外观增强中的内容保持提供方法参考。但研究对象是商业图像修复，没有检测框保持或跨域检测实验。",
+      "tldr": "论文以统一三元组监督训练轻量化图像修正器，在商品外观、透明物体和光照失配场景中改善主体细节，并控制背景变化。",
+      "tags": [
+        "image-editing",
+        "content-preservation",
+        "lora"
+      ]
+    },
+    {
+      "id": "2612.10663",
+      "title": "Asymmetric Temporal Modulation Distillation for Streaming Multi-Frame Infrared Small Target Detection",
+      "abstract": "Multi-frame infrared small target (MIRST) detection requires both effective use of temporal evidence to distinguish dim targets from dynamic clutter and efficient frame-wise inference for practical deployment. Temporal-window methods preserve fine-grained evidence but require multi-frame buffering and redundant computation over overlapping windows, whereas streaming detectors support efficient long-horizon modeling through one-pass processing and cached states but may attenuate weak target cues through recurrent compression. To bridge this accuracy--efficiency gap, we propose Asymmetric Temporal Modulation Distillation (ATMD), which transfers temporal discrimination from Temporal Guided Spatial Mamba Network (TGSMNet), a temporal-window teacher that converts window-level temporal evidence into spatial modulation, to TGSMNet-S, a lightweight streaming student that preserves the same spatial-recalibration mechanism through recurrent state updates. Despite their different temporal mechanisms, both models expose temporally generated scale--shift coefficients that form a functionally aligned distillation interface without architecture-specific feature matching. Through this interface, ATMD imposes teacher-relative directional constraints that penalize student coefficient deficits in target regions and excesses in background regions. Across three public MIRST benchmarks, TGSMNet achieves favorable target-recovery and false-alarm trade-offs, while TGSMNet-S retains competitive detection using 73.4\\% fewer parameters and 75.7\\% fewer GFLOPs, with up to 5.1$\\times$ higher throughput and 4.4$\\times$--8.3$\\times$ lower peak memory than its teacher.",
+      "authors": [
+        "Xiang Zhou",
+        "Ruojing Li",
+        "Yingqian Wang",
+        "Xin Zhang",
+        "Xinyi Ying",
+        "Huaiyu Chen",
+        "Jun Chen"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8043,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7788,
+      "positive_score": 0.0256,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [],
+      "reason": "直接研究红外小目标检测，通过时序调制蒸馏避免流式状态压缩削弱微弱目标信号，具有小目标表征与高效检测方面的交集。但没有外观增强、域偏移或单源域泛化设定。",
+      "tldr": "ATMD 将时序窗口教师的目标与背景调制能力蒸馏至流式学生，在三个公开红外小目标基准上兼顾目标恢复、误报控制与推理效率。",
+      "tags": [
+        "small-target-detection",
+        "infrared",
+        "temporal-distillation",
+        "streaming"
+      ]
+    },
+    {
+      "id": "2612.08380",
+      "title": "Semantic Segmentation Through Aligned Generation",
+      "abstract": "Unified models promise to combine visual perception and synthesis within a single network, yet their understanding often lags behind specialized models. We investigate this gap through semantic segmentation and semantic image synthesis, two complementary mappings between images and semantic layouts. We identify two key limitations of existing flow-based approaches: generative representations lack the spatially resolved semantics needed for dense prediction, and autoencoders trained on natural images struggle to decode segmentation masks. To address these limitations, we introduce 2Symm2Flow, a bidirectional model built on a pretrained flow transformer. Image and mask tokens share spatial coordinates and are aligned with features from a frozen vision foundation model. A lightweight segmentation decoder, jointly optimized with the transformer, enables one-step segmentation while preserving multi-step image synthesis. On CelebAMask-HQ, 2Symm2Flow achieves state-of-the-art semantic image synthesis (FID 4.9) and competitive segmentation performance (80.5 mIoU), substantially outperforming previous models. When extended to a larger unified multimodal model, these core principles achieve state-of-the-art results, reaching an FID of 5.3 and 49.2 mIoU on COCO-Stuff. These results demonstrate that representation alignment can close the gap between visual understanding and generation without compromising synthesis quality.",
+      "authors": [
+        "Francisco Caetano",
+        "Christiaan Viviers",
+        "Fons van der Sommen"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8027,
+      "coarse_match": "外观变换中的语义与边界框保持",
+      "interest_score": 0.775,
+      "positive_score": 0.0276,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 4,
+      "matched_interests": [],
+      "reason": "通过共享空间坐标和基础模型特征对齐联合学习图像合成与分割，为语义布局约束下的生成提供间接参考。但没有风格跨域增强、检测框保持或未见域检测评测。",
+      "tldr": "2Symm2Flow 结合空间对齐、冻结视觉特征和轻量分割解码器，在保持高质量语义图像合成的同时提升统一模型的单步分割能力。",
+      "tags": [
+        "semantic-segmentation",
+        "semantic-synthesis",
+        "representation-alignment"
+      ]
+    },
+    {
+      "id": "2612.08905",
+      "title": "SAMTeacher: Student-Conditioned Online Pseudo-Label Regeneration for Weakly Supervised Camouflaged Object Detection",
+      "abstract": "Weakly supervised camouflaged object detection (WSCOD) reduces reliance on dense masks, but point, box, and scribble annotations do not provide both complete object extents and precise boundaries. The Segment Anything Model (SAM) can convert prompts derived from these annotations into dense masks, yet the domain gap with camouflage scenes may make masks generated solely from annotation-derived prompts unreliable. Offline SAM-assisted WSCOD methods generate pseudo-labels before detector training and keep them fixed, leaving the evolving detector's COD-specific spatial evidence unused. Although this evidence could help condition subsequent pseudo-label generation, the student predictions encoding it may contain segmentation errors and are therefore unreliable as direct training targets. We therefore propose SAMTeacher, an online framework centered on Student-Conditioned Online Pseudo-Label Regeneration (SCPR). After a warm-up using only annotation-derived prompts, each iteration first obtains the student logits. A detached copy of these logits is then passed to the frozen SAM as a mask prompt, together with the annotation-derived prompt. The resulting pseudo-label supervises the original logits from the same forward pass, so the student prediction conditions supervision without serving directly as its own target. PEG distills SAM's image embedding into student features, AFE refines uncertainty-aware decoding, and ADVL regularizes the shared student through a PEG-bypassed auxiliary view. SAM and the auxiliary view are removed at inference. Experiments on three WSCOD benchmarks demonstrate strong performance under point, box, and scribble supervision.",
+      "authors": [
+        "Xinglin Han",
+        "Qing Zhang",
+        "Luyang Tian",
+        "Jiayun Wu"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8369,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.8103,
+      "positive_score": 0.0267,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "论文关注 SAM 与伪装场景间的域差距及目标边界质量，但核心是弱监督掩码预测和在线伪标签更新，并非未知目标域上的框检测泛化。摘要未涉及风格变换或真实跨域检测协议。",
+      "tldr": "SAMTeacher 将学生预测作为冻结 SAM 的附加提示在线重生成监督掩码，并结合特征蒸馏和解码细化改善弱监督伪装目标分割，所给摘要未包含定量结果。",
+      "tags": [
+        "camouflaged-segmentation",
+        "weak-supervision",
+        "pseudo-labeling",
+        "sam"
+      ]
+    },
+    {
+      "id": "2612.10996",
+      "title": "Erasing the Haunt: Explicit Effect Attribution for Object Removal",
+      "abstract": "Removing an object requires identifying its full visual footprint. Shadows and reflections can extend beyond its silhouette, while unrelated objects and their effects must remain intact. We introduce Explicit Effect Attribution (EEA), which models the selected instance's external effects separately from generative reconstruction. Given an image and an object mask, EEA uses object-conditioned relations over frozen multi-level DINOv3 features to associate scene evidence with the target. Scene-wide affinity complements these relations with distant appearance cues, while spatial refinement adjusts the predicted extent. Effect annotations and paired radiometric changes supervise the resulting external-effect field independently of image synthesis. The field, object mask, and a spatial margin define the editing region for a frozen generator; source compositing preserves content outside this region. On RemovalBench and RORD-Val, EEA with frozen FLUX.2 [klein] achieves PSNR scores of 27.66 dB and 26.24 dB, respectively. Controlled experiments on OBER-Test further show that accurate effect localization improves reconstruction quality while reducing background modification. To test reuse across generators, we transfer the same attribution checkpoint to frozen FLUX.1-Fill and improve reconstruction without retraining.",
+      "authors": [
+        "Waikit Xiu",
+        "Qiang Lu",
+        "Junbiao Chen",
+        "Ziyu Lin",
+        "Zhiwei Chen",
+        "Xiying Li",
+        "Xinhu Zheng"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8328,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.8045,
+      "positive_score": 0.0284,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "显式定位编辑区域并保留区域外内容，对理解图像编辑中的内容保护有间接参考价值。但方法目的是删除目标及其阴影、反射，而非在风格增强中保留目标语义和边界框，也未评测检测泛化。",
+      "tldr": "EEA 将目标外部视觉效应归因与生成重建分离，通过精准限定编辑范围改善物体移除质量、减少背景修改，并可跨冻结生成器复用。",
+      "tags": [
+        "object-removal",
+        "image-editing",
+        "effect-attribution"
+      ]
+    },
+    {
+      "id": "2612.10632",
+      "title": "DNMPL: Dual-Negative Multimodal Prompt Learning for Few-Shot Out-of-Distribution Detection",
+      "abstract": "Out-of-distribution (OOD) detection aims to recognize in-distribution (ID) samples while rejecting inputs that do not belong to any known category. CLIP provides rich transferable visual-semantic knowledge for few-shot OOD detection, where only a small number of labeled ID samples are available. However, existing CLIP-based methods introduce negative evidence mainly through textual semantics, while both positive and negative concepts are evaluated using a single visual representation optimized for ID recognition. This lack of complementary visual-side evidence makes it difficult to distinguish ID samples from near-OOD samples that resemble known categories in appearance or context. We propose Dual-Negative Multimodal Prompt Learning (DNMPL), which models negative evidence in both the visual and semantic spaces. DNMPL learns a positive visual branch that preserves ID alignment and a gradient-reversed negative branch that provides a controlled complementary visual state. It further constructs confusion-guided negative semantics from ID prediction statistics. The positive and negative visual states are jointly evaluated against ID and negative semantic references to form a unified OOD score. Without auxiliary OOD data or external semantic resources, DNMPL achieves state-of-the-art performance among the compared few-shot methods. Compared with the strongest few-shot baseline for each metric, DNMPL improves FPR95/AUROC by 2.01/0.41 points on the standard benchmark and by 4.81/3.39 points in the more challenging near-OOD setting.",
+      "authors": [
+        "Jiahuang Yang",
+        "Chun Zhou",
+        "Yuhao Wang",
+        "Zhiguo Long",
+        "Zhengchun Zhou",
+        "Hua Meng"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8191,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7917,
+      "positive_score": 0.0274,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "通过互补视觉与语义负证据区分近分布外样本，对视觉模型的未知输入识别有间接参考价值。但这里的检测是类别分布外识别，而非目标框检测，也未验证外观域偏移下的泛化。",
+      "tldr": "DNMPL 在 CLIP 中联合学习正负视觉提示并构造混淆驱动的负语义，无需额外分布外数据即可提升少样本分布外检测的 FPR95 和 AUROC。",
+      "tags": [
+        "ood-detection",
+        "prompt-learning",
+        "vision-language"
+      ]
+    },
+    {
+      "id": "2612.09091",
+      "title": "Beyond Activation Snapshots: Interpreting Sparse Autoencoder Features through Natural Visual Trajectories",
+      "abstract": "Sparse autoencoders (SAEs) help interpret visual representations, but highly activating images often contain multiple correlated attributes, obscuring the meaning of individual features. We propose natural visual trajectories that reveal how image content changes with SAE responses within a shared context. Our key insight is that feature-related changes tend to recur across generations, while unrelated changes vary. We exploit this consistency by searching a pretrained diffusion model for images with different SAE responses. We then use LoRA with SAE response conditioning and paired velocity-difference learning to capture shared visual changes across these images. Spatial guidance further suppresses unrelated changes. The resulting trajectories help identify which visual attributes consistently vary with a feature's response.",
+      "authors": [
+        "Jiayuan Zhang",
+        "Quanshi Zhang"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8187,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7897,
+      "positive_score": 0.0291,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "利用扩散生成和空间引导抑制无关变化，可为分析模型依赖哪些视觉属性提供工具思路。但其目标是解释稀疏自编码器特征，没有检测域泛化实验或目标语义与边界框保持验证。",
+      "tldr": "论文通过扩散模型搜索、响应条件 LoRA 和配对速度差学习构建自然视觉轨迹，以揭示随稀疏自编码器特征响应稳定变化的视觉属性。",
+      "tags": [
+        "interpretability",
+        "sparse-autoencoder",
+        "diffusion"
+      ]
+    },
+    {
+      "id": "2612.09681",
+      "title": "Hierarchical Visual Evidence Search for Training-Free High-Resolution Image Understanding",
+      "abstract": "Pretrained large vision-language models (LVLMs) can overlook fine-grained evidence in high-resolution images. Selective zooming can reveal such evidence, but identifying informative regions and preserving the context required for answering remain challenging. We propose HiVES, a training-free Hierarchical Visual Evidence Search framework that uses a pretrained LVLM's internal representations without relying on external visual experts. Exploiting causal attention, we extract reference and referent attention in a single forward pass. Their attention masses guide head selection, while their spatial distributions are combined within selected heads and aggregated into guidance maps for recursive search. We then jointly select candidate crops across depths to form a single evidence crop, balancing local detail with essential context. An efficient variant reuses observations from the original input image to estimate child attention and confidence scores, without requiring child-crop forward passes during recursive search. Experiments on V* Bench and HR-Bench with three distinct LVLM backbones show that HiVES generally outperforms training-free high-resolution image understanding baselines. On V* Bench, LLaVA-OneVision-2-8B-Instruct enhanced with HiVES also outperforms GPT-6 Astra and Claude Fable 5.1.",
+      "authors": [
+        "Hyojin Kwon",
+        "Hyunsoo Lee",
+        "Jonghyun Choi"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8172,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7902,
+      "positive_score": 0.027,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "递归区域搜索兼顾细粒度证据和上下文，对小目标信息利用有间接参考价值，但研究对象是视觉语言模型的高分辨率问答。它不涉及跨域增强中的细节保护或目标检测泛化。",
+      "tldr": "HiVES利用视觉语言模型内部注意力进行免训练分层裁剪搜索，在多个高分辨率图像理解基准和模型上改善表现。",
+      "tags": [
+        "high-resolution",
+        "vision-language",
+        "attention",
+        "training-free"
+      ]
+    },
+    {
+      "id": "2612.10897",
+      "title": "From Global to Dense Representational Convergence: Shared Semantic Geometry Simplifies Vision-Language Connection",
+      "abstract": "Recent work on representational convergence suggests that independently trained vision and language models can develop similar semantic geometries despite differing modalities and training objectives. Existing studies, however, have mainly examined global image and sentence embeddings. In this paper, we ask whether this convergence also emerges in the dense patch representations of vision transformers. Using images with detailed pixel annotations, we capture how a broad range of concepts is organized in the dense vision space and compare this structure with the corresponding text representations. Interestingly, we find substantial alignment at this level as well, with consistently stronger alignment for larger and more recent vision and language models. Furthermore, we learn linear mappings between the vision and text representation spaces to exploit the consequences of this compatibility. Better-aligned spaces are easier to connect: their mappings are more accurate, require fewer training concepts, and perform better in downstream tasks. Specifically, stronger intrinsic alignment is associated with greater generalization to held-out categories in cross-modal retrieval, higher mIoU in text-guided semantic segmentation, and higher scores in zero-shot image captioning. Altogether, these findings extend evidence of representational convergence from global embeddings to spatially grounded concepts and link intrinsic alignment to easier cross-modal mapping and better downstream performance.",
+      "authors": [
+        "Giordano Cicchetti",
+        "Eleonora Grassucci",
+        "Danilo Comminiello"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8072,
+      "coarse_match": "外观变换中的语义与边界框保持",
+      "interest_score": 0.7795,
+      "positive_score": 0.0276,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "分析密集视觉特征与文本表征的语义几何对齐，以及对未见类别迁移的影响，可为理解视觉表征泛化提供背景。这里的泛化主要是跨模态和跨类别，而非外观域偏移下的检测器泛化。",
+      "tldr": "论文发现视觉 patch 与文本概念空间也存在表征趋同，且更强的内在对齐对应更易学习的线性映射和更好的多项跨模态任务表现。",
+      "tags": [
+        "representation-analysis",
+        "vision-language",
+        "semantic-alignment"
+      ]
+    },
+    {
+      "id": "2612.11706",
+      "title": "Physics First, Aesthetics Later: Efficient Inference-Time Reward Alignment for Video Generation",
+      "abstract": "Generating visually appealing videos with plausible physical dynamics requires aligning distinct objectives under a limited inference budget. For conventional Best-of-N selection, one must fully generate every candidate, while reward guidance on decoded videos incurs repeated reconstruction and differentiation costs. We propose PALA (Physics-first, Aesthetics-Later Alignment), a framework that reallocates inference compute across denoising stages to efficiently align physical plausibility and visual quality. Motivated by the observation that, during denoising, structure and motion emerge before detailed appearance, PALA separates physics-based selection from aesthetic refinement. Many independent trajectories are explored but ranked and pruned early with the help of a learned surrogate function for a physics reward, derived from a latent world model. Pruning avoids completing implausible candidates, thus enabling a larger initial candidate pool under the same inference budget. PALA then applies late denoising steps with aesthetic gradients only to the best candidate trajectory, limiting interference with structure and motion. Both stages adapt reward stitching to score noisy video latents directly and avoid intermediate video decoding, while keeping the generator parameters fixed. Experiments with Wan2.2 and Cosmos3-Nano demonstrate that PALA improves both physical plausibility and aesthetic quality, while at the same time reducing inference cost. Systematic analyses further support PALA's staged alignment strategy across denoising stages.",
+      "authors": [
+        "Zixiang Zhao",
+        "Yanfei Gong",
+        "Hyojun Go",
+        "Ping Liu",
+        "Konrad Schindler"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.806,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.7765,
+      "positive_score": 0.0294,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "先筛选结构与运动、后优化外观的分阶段设计，对减少外观修改干扰结构具有间接启发。论文研究的是视频生成的物理合理性和美学优化，没有检测标签保持、域随机化或跨域检测实验。",
+      "tldr": "PALA 在去噪早期利用物理奖励代理剪枝候选轨迹，随后仅对最佳轨迹施加美学引导，在两个视频生成模型上同时改善质量并降低推理成本。",
+      "tags": [
+        "video-generation",
+        "reward-alignment",
+        "efficient-inference"
+      ]
+    },
+    {
+      "id": "2612.09894",
+      "title": "SCULPT: Spatially Constrained Updates via Learned Perceptual Trajectories for Safe Image Generation",
+      "abstract": "Text-to-image diffusion models trained on web-scale data can produce unsafe images, including sexually explicit content. Existing inference-time and fine-tuning interventions reduce harmful content but also alter benign subjects, composition, and background. We introduce SCULPT, which corrects an image only where correction is required, leaving the rest of the generation intact. Its spatially weighted visual corrections leave the pretrained generator weights unchanged, so the corrective field trains in under 8 minutes. Predicted masks shown during denoising reveal where the intervention acts, making the correction interpretable. SCULPT learns from paired unsafe--safe images with spatial annotations: a region predictor learns where to intervene, and a corrective field learns what change moves the image toward its safe counterpart. During sampling, both act on intermediate clean-image estimates, with the mask restricting the correction to the predicted region. On SDXL nudity suppression, standalone SCULPT achieves approximately 9% lower LPIPS and 4% higher DINOv2 patch similarity than SAFREE at nearby NudeNet-flagged rates, relative to unmodified generations. On UnlearnDiffAtk, it records the lowest observed flagged rate among the evaluated methods, 48-80% below the compared safety baselines, with the highest observed CLIPScore among the evaluated safety interventions. Adding SCULPT to text filtering roughly halves the flagged rate on P4D.",
+      "authors": [
+        "Nasrin Imanpour",
+        "Jayin Khanna",
+        "Renjith Prasad Kaippilly Mana",
+        "Aayush Ranjan",
+        "Samarth Raina",
+        "Suranjana Trivedy",
+        "Amit Sheth",
+        "Amitava Das"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8044,
+      "coarse_match": "外观变换中的语义与边界框保持",
+      "interest_score": 0.776,
+      "positive_score": 0.0284,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [
+        "外观变换中的语义与边界框保持"
+      ],
+      "reason": "空间掩码限制的纠正机制关注局部编辑与非编辑区域保持，对减少增强引起的无关内容变化有间接参考价值。但其任务是生成安全干预，不涉及域泛化或检测标注保持。",
+      "tldr": "SCULPT 在冻结扩散模型的条件下学习区域预测器与纠正场，以较低训练成本抑制不安全内容，同时较好保留原图其他区域。",
+      "tags": [
+        "diffusion",
+        "localized-editing",
+        "image-safety"
+      ]
+    },
+    {
+      "id": "2612.10535",
+      "title": "PGSeg: Color-Prompted Generative Segmentation with Palette-Guided Refinement",
+      "abstract": "Image generation models are capable of producing segmentation masks directly from color prompts. This paradigm allows a single frozen model to support arbitrary class vocabularies and encode multiple classes in one generation, as categories are specified by prompts rather than network weights. Nonetheless, it is difficult to balance segmentation accuracy and computational cost: multi-step sampling incurs heavy overhead with limited accuracy gains, while reducing sampling steps leads to large regions with weak color responses. We present Palette-Guided Generative Segmentation (PGSeg), trained with mixed long-tailed timestep sampling and a finite RGB palette. The palette not only packs multiple classes into a single generation request but also makes predictions verifiable by matching decoded masks against target colors. In our palette-guided few-step inference, corrective signals obtained from verification are fed back to the latent state before the second prediction to recover region coverage. PGSeg achieves state-of-the-art accuracy among diffusion-based methods on COCO-Object (66.36 mIoU), COCO-Stuff (54.41 mIoU), and ADE20K (64.41 mIoU). Across five open-vocabulary benchmarks, it reaches an average mIoU of 42.63, surpassing DiGSeg by 2.79 points on average and up to 6.23 points on PC-459, while running $1.26\\times$, $8.16\\times$, and $11.82\\times$ faster than DiGSeg, SenseNova-Vision, and full sampling, respectively. Code is available at https://github.com/chenxi127/PGSeg.",
+      "authors": [
+        "Xiangtian Guo",
+        "Zhenyuan Chen",
+        "Xiang Li",
+        "Ming-Ming Cheng"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8041,
+      "coarse_match": "风格增强与域随机化",
+      "interest_score": 0.7748,
+      "positive_score": 0.0293,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 3,
+      "matched_interests": [],
+      "reason": "利用调色板校验和潜变量反馈改善生成式分割的区域覆盖，在生成模型与密集视觉预测的结合上有弱交集。但颜色在此用于编码类别，并非风格增强，也没有跨域检测实验。",
+      "tldr": "PGSeg 通过有限调色板、混合时间步训练和少步反馈修正，在多个语义及开放词汇分割基准上提高精度并降低生成式分割开销。",
+      "tags": [
+        "semantic-segmentation",
+        "diffusion",
+        "open-vocabulary"
+      ]
+    },
+    {
+      "id": "2612.09752",
+      "title": "Sparse Scene Encoding with Foveated View Set Transformers",
+      "abstract": "Standard self-supervised visual encoders produce global feature vectors that are rich in semantics but largely devoid of spatial content: shifted views of the same scene are trained to yield near-identical representations, erasing the very information needed to recover their relative position. This paper studies self-supervised representations learned from foveated visual inputs, where high resolution is restricted to the center of each view. We show that combining a forward model, predicting the representation of a target view from the current view and a motor command, with an inverse model, recovering that command from a pair of representations, is enough to force latent representations to re-integrate spatial content. The resulting description is equivariant rather than invariant, without requiring any explicit geometric constraint on the embedding space. Crucially, this spatial content can be inserted into a pretrained encoder through fine-tuning alone, while label information is largely preserved throughout the procedure. This spatial content supports powerful predictive mechanisms: a target feature vector, or ``query'', can be used to direct attention toward specific regions of a scene, effectively building a predictive, content-addressable map from a single view. We further propose representing a scene not as a dense grid of descriptors, but as a sparse set of view vectors: the [CLS] tokens of the views visited by successive saccades. This view set is cheap to store, requiring only a handful of vectors per scene, which makes it a natural candidate both for embedded systems operating under tight memory constraints and for the compressed encoding of past saccades presumably maintained by biological visual systems.",
+      "authors": [
+        "Emmanuel Dauc\\'e",
+        "Laurent U Perrinet"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8226,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7947,
+      "positive_score": 0.028,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "研究利用中央凹视图和正逆向预测恢复自监督表示中的空间信息，主要面向场景表征与注意力定位。摘要未涉及目标检测域泛化、外观增强或跨域鲁棒性评测。",
+      "tldr": "论文通过视图转移的正向预测与动作逆向预测，使视觉编码器在大体保留语义信息的同时获得空间等变表征，并提出稀疏视图集合场景编码。",
+      "tags": [
+        "self-supervised",
+        "spatial-representation",
+        "active-vision"
+      ]
+    },
+    {
+      "id": "2612.10796",
+      "title": "UniScene: A Unified Generative Scene Model for Jointly Predicting Appearance, Geometry, and Semantics from Sparse Views",
+      "abstract": "Jointly generating novel-view appearance, geometry, and semantic maps from sparse calibrated RGB observations remains underexplored. We present UniScene, a unified generative framework that models these properties as visual modalities in a shared latent canvas. We use the frozen encoder of a pretrained video generative model to independently map RGB images, color encoded relative depth maps, and palette encoded semantic maps into a common latent space. Their latents are spatially concatenated and jointly denoised by a LoRA adapted video diffusion Transformer. Dense DINOv3 features from observed views provide observation visual conditioning through a dedicated cross-attention pathway, while ground truth depth establishes cross view surface correspondences for multi-modal consistency during training. At inference, the pretrained generative model's decoder reconstructs all three modalities from the generated latents. RGB is recovered directly, while deterministic inverse color mappings recover relative depth values and semantic labels from the decoded geometry and semantic maps, without separate task specific prediction heads. On ScanNet, UniScene achieves 21.18\\,dB target-view PSNR, 55.89\\% target-view mIoU, and 0.061 target-view geometry AbsRel using per view ground truth median alignment, outperforming prior state-of-the-art methods on most metrics. Follow us at https://tingtingpius.github.io/Uniscene.",
+      "authors": [
+        "Tingjun Li",
+        "He Guan",
+        "Yuxi Wang",
+        "Guoqiang Zhong",
+        "Zhaoxiang Zhang"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8175,
+      "coarse_match": "真实跨域检测评测与泛化机制分析",
+      "interest_score": 0.7881,
+      "positive_score": 0.0294,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "联合生成外观、几何和语义图涉及多模态一致性，但目标是稀疏视角下的场景生成，而非用于检测器跨域训练的风格变换。摘要没有检测性能、域偏移或边界框保持评测。",
+      "tldr": "UniScene在共享潜空间中联合生成新视角RGB、深度和语义图，在ScanNet上多数指标优于既有方法。",
+      "tags": [
+        "scene-generation",
+        "multimodal-diffusion",
+        "novel-view"
+      ]
+    },
+    {
+      "id": "2612.08331",
+      "title": "The Relational Geometry of Attention",
+      "abstract": "Vision transformers use attention to determine which image regions interact, yet the relations governing these interactions remain poorly understood. Existing weight-based analyses primarily decompose query-key (QK) weight matrices into singular modes. However, while visual relations such as \"same shape\" or \"left of\" behave predictably when two objects exchange roles, the scores of individual singular modes generally do not follow a fixed rule when two tokens exchange query and key roles. We introduce ELPO (Elementary Line and Plane Operations), a training-free, data-free framework that exactly decomposes each QK weight matrix into elementary operations. Each operation computes an interaction score between two tokens through their projections onto a shared line or oriented plane. Swapping two tokens leaves line-operation scores unchanged and flips the sign of plane-operation scores. ELPO thus separates symmetric and directional interactions by construction, while exactly preserving the original attention computation. Across 14 frozen vision backbones, we demonstrate that the scores of individual elementary operations can predict relations between objects without training a classifier, outperforming singular modes, especially for directional relations. We further show that operations can be associated with natural-language concepts, yielding more coherent attention-head topics than singular modes, and that their subspaces enable parameter-efficient adaptation.",
+      "authors": [
+        "Federico Chinello",
+        "Francesco Gentile",
+        "Lorenzo Vaquero",
+        "Elisa Ricci"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8146,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.787,
+      "positive_score": 0.0276,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "论文解释视觉Transformer注意力中的对称与方向关系，可作为通用视觉表征分析工具，但没有研究域偏移下的检测机制。其关系预测与参数高效适配实验也不直接对应跨域检测。",
+      "tldr": "ELPO将注意力QK矩阵精确分解为直线与平面操作，在14个视觉骨干上比奇异模式更有效地揭示对象关系和注意力语义。",
+      "tags": [
+        "attention-analysis",
+        "vision-transformer",
+        "interpretability"
+      ]
+    },
+    {
+      "id": "2612.08398",
+      "title": "Small Vision-Language Models See More Than They Say: Label-Free Self-Teaching from Their Own Attention",
+      "abstract": "Small vision-language models (VLMs) often attend to the right objects when answering a spatial question, yet still give the wrong answer. We turn that disconnect into a label-free training signal. From a single frozen forward pass, we read each named object's location from the model's own attention maps, apply a fixed geometric rule to obtain a pseudo-label, and train one input independent vector added at the answer position. No gold labels are used for training or for model selection. Across four VLM families (0.8B-9B parameters), this single vector gains up to +16.8 points on CV-Bench and EmbSpatial-Bench and retains 58-96% of the gold-label gain whenever the attention oracle outperforms the frozen model. On EmbSpatial-2D, a label-free Qwen3.5-9B matches the frozen Qwen3.5-27B (88.5% vs. 88.9%). Trained without labels on a single benchmark, the vector significantly improves 12 of 16 unseen spatial benchmarks. Using automatically selected localization heads extends the teacher to 3D distance (+14.2 points on CV-Bench Distance). Across model scale, the gap between what the attention locates and what the model answers narrows from +20.7 points at 2B to +2.4 at 27B. At 27B, the attention teacher no longer finds errors the model can fix from its own attention, and the remaining mistakes are consistent with perception rather than readout failures.",
+      "authors": [
+        "Haziq Mohammad Khalid",
+        "Omar Arif"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.CL"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8097,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7833,
+      "positive_score": 0.0264,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "通过注意力定位和几何规则生成伪标签，并测试未见空间推理基准，涉及定位与任务迁移，但不是目标检测的域泛化。没有风格增强、域随机化或跨域检测实验。",
+      "tldr": "论文用模型自身注意力产生无标签空间监督，仅训练一个向量即可改善小型视觉语言模型的空间推理，并迁移到多个未见基准。",
+      "tags": [
+        "vision-language",
+        "self-training",
+        "spatial-reasoning"
+      ]
+    },
+    {
+      "id": "2612.08640",
+      "title": "Unbind, Edit, Then Rebind: On Adaptive Editing for Composed Image Retrieval",
+      "abstract": "Composed Image Retrieval aims to retrieve the target image given a reference image and a textual modification. Existing methods either overlook fine-grained editing on image components or rely on direct alignment in the fine-grained level without holistic semantics. To address this issue, we propose REBIND, an Unbind-Edit-Rebind pipeline that unbinds components from the holistic visual space, edits them according to the fine-grained modification, and rebinds them back for retrieval. Specifically, we first map the holistic image representations into fine-grained components through a network parameterized with the Cayley transform. The model then learns to distinguish preserved and active components according to the modification text via Partial Optimal Transport and performs adaptive editing. Finally, the edited components are rebound to holistic semantics for retrieval. Extensive experiments on Fashion-IQ and CIRR demonstrate that REBIND achieves state-of-the-art performance.",
+      "authors": [
+        "Xuhang Lou",
+        "Jun Li",
+        "Haomiao Tang",
+        "Shu-Tao Xia",
+        "Jinpeng Wang"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.IR",
+        "cs.MM"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.809,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.78,
+      "positive_score": 0.029,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "区分需要保留与修改的细粒度组件在概念上可供增强方法借鉴，但这里编辑的是检索表征，而非生成训练图像。论文没有目标检测、边界框保持或域泛化实验。",
+      "tldr": "REBIND通过组件解绑定、文本引导的自适应编辑和语义重绑定完成组合图像检索，在Fashion-IQ与CIRR上取得领先表现。",
+      "tags": [
+        "image-retrieval",
+        "compositional-retrieval",
+        "representation-editing"
+      ]
+    },
+    {
+      "id": "2612.09524",
+      "title": "ParS3R: Feed-Forward Part-Aware Hierarchical Semantic 3D Scene Reconstruction",
+      "abstract": "Part-aware hierarchical semantic 3D reconstruction seeks to recover scene geometry together with nested semantic regions across object-to-part granularities. However, existing methods either require per-scene optimization or assume access to pre-existing 3D models. To bridge feed-forward reconstruction and scene-level object-to-part understanding, we propose ParS3R, a framework for multi-granularity semantic 3D reconstruction. Because geometry-oriented features provide insufficient appearance cues for distinguishing fine-grained parts, we introduce a geometry-appearance dual-stream representation that grounds semantic prediction in stable 3D structures while incorporating complementary appearance cues. Furthermore, to address view-inconsistent segmentation masks and maintain coarse-to-fine semantic consistency, we develop a hierarchical contrastive training scheme that aligns multi-view and multi-level supervision within a shared 3D space. We also introduce PartScene, a scene-level benchmark with variable-depth object-to-part annotations and a granularity-aligned evaluation protocol for indoor and outdoor scenes. Extensive experiments show that ParS3R substantially improves 3D region recovery across coarse, medium, and fine semantic granularities, with particularly pronounced gains at fine-grained part levels. The project page is at https://uan021112.github.io/ParS3R/.",
+      "authors": [
+        "Tianchi Luan",
+        "Yuze Wang",
+        "Yue Qi"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8087,
+      "coarse_match": "外观变换中的语义与边界框保持",
+      "interest_score": 0.7817,
+      "positive_score": 0.027,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "几何与外观双流建模及跨视角语义一致性与稳健表征存在间接联系，但任务是分层语义三维重建。没有涉及二维目标检测、风格增强或未知域泛化。",
+      "tldr": "ParS3R结合几何与外观双流表示和分层对比训练，并推出PartScene基准，显著提升场景到部件多粒度三维区域重建表现。",
+      "tags": [
+        "semantic-reconstruction",
+        "part-segmentation",
+        "contrastive-learning"
+      ]
+    },
+    {
+      "id": "2612.10137",
+      "title": "The Object Is the State: A Configuration World Model for Procedural Video Understanding",
+      "abstract": "A central question in procedural video understanding, for tasks such as assembling a machine or cooking a dish, is where the procedure stands: which steps are complete, what state the object is in, and whether a mistake has occurred. We argue that progress in such procedures is better represented by the state of the manipulated object than by frame-wise action or step labels. The procedure advances when the object changes, whereas many actions leave it unchanged. Recognizing this state well does not mean timing its changes well. On the standard split of the IMPACT assembly benchmark, the strongest temporal action segmentation model on the same frozen video and image features recognizes the component states almost as well as our model. Yet its transition-F1, which scores changes within one second of their annotation, is 8 points lower. We introduce the Object-Configuration World Model (OCWM), a world model whose state is the configuration of the object, with each component absent, in progress, or in place. OCWM separates visual evidence for the current configuration from evidence for its changes and combines both with admissible dynamics induced from the training recordings. Exact inference yields one posterior for component states and completed steps. OCWM improves the best transition-F1 from 50 to 58 on this split and from 13 to 29 on the IndustReal assembly benchmark. On the CaptainCook4D cooking benchmark, it improves step segmentation by 6.6 F1@50 points over the strongest segmentation model. Applied to two other segmentation models, it raises their transition-F1 on IMPACT by 12 and 13 points. These results support persistent object state and explicit change modeling as a foundation for procedural video understanding. The source code is publicly available at https://github.com/Kratos-Wen/OCWM.",
+      "authors": [
+        "Di Wen",
+        "Wenhao Guo",
+        "Kailun Yang",
+        "Yufan Chen",
+        "Junwei Zheng",
+        "Ruiping Liu",
+        "Rainer Stiefelhagen",
+        "Kunyu Peng"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8078,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7805,
+      "positive_score": 0.0273,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "研究装配和烹饪视频中的物体配置状态及步骤变化，重点是时序推断，而非目标定位或域泛化。虽然在多个真实视频基准上评测，但没有跨域检测或外观增强实验。",
+      "tldr": "OCWM 将物体配置作为程序视频的状态，结合视觉证据与允许的状态转移，在两个装配基准上分别将转变 F1 从 50 提至 58、从 13 提至 29。",
+      "tags": [
+        "video-understanding",
+        "world-model",
+        "state-tracking"
+      ]
+    },
+    {
+      "id": "2612.08889",
+      "title": "Register Tokens as Content-Independent References for Visual Token Compression in Multimodal LLMs",
+      "abstract": "Multimodal large language models encode images into hundreds to thousands of visual tokens, and inference cost forces aggressive compression. Importance scorers, heuristic or learnable, rely on statistics among the visual tokens themselves, so a token is kept when it resembles the majority. We term this limitation scoring-stage context blindness and propose Register-Guided Context Scoring, which evaluates every token against an external reference frame. A small set of content-independent register tokens joins the scorer's attention, and each token reads its relevance against every register. Per-token adaptive gating turns the signals into a bounded multiplicative modulation that refines the base ranking. In a controlled anchor study, content-derived summaries such as average or attention pooling duplicate what the scorer already aggregates and, at tight budgets, do not exceed a control that keeps the gating but receives no anchor signal. Over three training seeds, the gating carries the tight-budget gain; what the registers contribute is independence from image content rather than learned content, and their embeddings remain at random initialization throughout training. On Qwen2.5-VL-7B our scorer reaches 81.4% average retention at a 5% budget and 90.6% at 10% with up to 2.23 times prefill speedup, surpassing all compared training-free and learnable methods. The gains concentrate under such aggressive compression; at a 20% budget our scorer is on par with the strongest alternative. Score concentration yields a zero-cost adaptive budget, and the gains transfer across architectures to LLaVA-OneVision-1.5-8B, with an extension to video understanding on MVBench.",
+      "authors": [
+        "Nihao Niu",
+        "Jingyuan Zhang",
+        "Muyun Wu",
+        "ZhiYe Yong",
+        "Ke Xu"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8077,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7797,
+      "positive_score": 0.0281,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "研究多模态大模型的视觉 token 压缩，通过内容无关的参考 token 改善重要性评分。其效率分析不涉及检测器域偏移、风格增强或小目标在跨域增强中的细节保持。",
+      "tldr": "该方法利用参考 token 与自适应门控改进视觉 token 排序，在极低保留预算下提高性能保留率，并获得最高 2.23 倍预填充加速。",
+      "tags": [
+        "token-compression",
+        "multimodal-llm",
+        "efficiency"
+      ]
+    },
+    {
+      "id": "2612.09472",
+      "title": "Seeing Together, Reasoning Apart: Decoupled Key-Value Construction for Training-Free Video Anomaly Detection",
+      "abstract": "Video anomaly detection (VAD) aims to identify unusual events and determine when they occur. Temporal context is often essential, as individual observations may not provide enough information to judge whether an event is anomalous. Recent methods use pretrained vision-language models (VLMs) to interpret video events with surrounding context, without task-specific training. Yet providing temporal context alone does not determine how information from different moments interacts within the model. We introduce DeCoVAD, a training-free method that constructs attention keys and values with different temporal dependencies in a frozen VLM. This allows the model to draw on broader temporal context while preserving separate representations of the region being scored and its surroundings. Experiments on three benchmarks show that DeCoVAD achieves leading frame-level AUROC on UCF-Crime and MSAD. It also leads in Macro-AUROC and evaluations with multiple temporal annotations. By avoiding the overhead of auxiliary pretrained models, DeCoVAD runs 12.2x faster than the best-performing training-free baseline on MSAD.",
+      "authors": [
+        "Inpyo Song",
+        "Jangwon Lee"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8066,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7818,
+      "positive_score": 0.0248,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "利用冻结视觉语言模型进行免训练视频异常检测，核心是分离注意力键和值的时序依赖。这里的检测是异常事件评分，不是目标框检测，也未研究域偏移或风格增强。",
+      "tldr": "DeCoVAD 通过解耦键值构建兼顾时间上下文与局部表征，在多个异常检测指标上取得领先结果，并在 MSAD 上比最强免训练基线快 12.2 倍。",
+      "tags": [
+        "video-anomaly",
+        "training-free",
+        "vision-language"
+      ]
+    },
+    {
+      "id": "2612.10820",
+      "title": "SafeSG: Detect Late, Repair Early with Scene Graphs for Safer Next-Scale Autoregressive Image Generation",
+      "abstract": "Open-weight text-to-image models can be prompted to produce harmful images, such as graphic violence or nudity, and making them safer without degrading what they draw remains hard. Existing defenses erase unsafe concepts, steer sampling or fine-tune on safety data, but they often remove only part of the harm or alter the scene well beyond it. Even methods that localize their edits do not say which objects made an image harmful, so their repairs cannot be checked and training cannot focus on the content that caused the harm. We propose SafeSG, a two-part method for next-scale autoregressive models. Both parts use a scene graph read from the model's own intermediate previews, with each object scored for harm. Scene-Rewind repairs a generation while it runs. We find that in these models harm is decided early but revealed late: a vision-language judge detects it reliably only midway through generation, when rewinding a little no longer removes it. Scene-Rewind therefore checks for harm at that midway point, rewrites the scene description from the graph and regenerates from an early scale. Scene-Graph Repair Tuning (SGRT) then fine-tunes the model on these repairs inside the graph-flagged regions, so that it draws less harm and repairs succeed sooner. On held-out violent prompts, SafeSG cuts the harmful outputs of Infinity-8B from 98% to 8-14%, well below the best published methods, without harming benign prompts or image quality; on adult art-study prompts, it reduces detected nudity from 62% to 1%. Scene graphs thus make it possible to detect, repair and train against harm at the level of the objects that cause it, with every change open to inspection. Code and resources: https://samarthraina.github.io/SafeSG/",
+      "authors": [
+        "Samarth Raina",
+        "Renjith Prasad Kaippilly Mana",
+        "Aayush Ranjan",
+        "Nasrin Imanpour",
+        "Jayin Khanna",
+        "Suranjana Trivedy",
+        "Amitava Das",
+        "Amit Sheth"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.806,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7772,
+      "positive_score": 0.0288,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "通过场景图定位有害对象并局部修复生成结果，与局部编辑后尽量保持其他内容有很弱的方法交集。主要目标是生成安全，不涉及保持检测标注的风格转换或跨域检测评测。",
+      "tldr": "SafeSG 结合中途场景图审查、回退重生成和区域修复微调，将 Infinity-8B 在未见暴力提示上的有害输出率从 98% 降至 8%–14%，同时保持正常生成质量。",
+      "tags": [
+        "image-generation",
+        "safety",
+        "scene-graph"
+      ]
+    },
+    {
+      "id": "2612.08358",
+      "title": "Sufficient Before Necessary: Redundant Visual Pathways in Vision-Language Models",
+      "abstract": "How do vision-language models (VLMs) use information from images? In this paper, we run a suite of interpretability experiments on three VLMs (Emu3-Chat, Janus-Pro, and Qwen2.5-VL) doing an object recognition task to investigate how information from images becomes verbalizable in models. Our primary empirical approach is patching activations between model runs with real images and model runs with a blank image. We show that earlier layer activations have sufficient visual evidence for object recognition when patched into a model with a blank image, and later layer activations have necessary visual information, where patching in blank image activations degrades the text output. We also show that this sufficiency-necessity difference arises from redundant visual evidence streams: in a real-image run, patching either the residual stream activations of the last token, or the contribution from image tokens causes little damage, while replacing both causes large degradation. Low-rank patching shows that the information that recovers the target label becomes compact in later (but not the last) layers; removing the label-readout directions sharply reduces this recovery in Janus-Pro, but not in Qwen2.5-VL or Emu3. Together, these results explain why patching and lesioning disagree in object recognition: visual evidence can be available and recoverable before the model locally depends on it, which may contribute to apparent visual underuse.",
+      "authors": [
+        "Yuanao Wang",
+        "Isabel Papadimitriou"
+      ],
+      "categories": [
+        "cs.CL",
+        "cs.CV"
+      ],
+      "announce_type": "cross",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8057,
+      "coarse_match": "跨域增强中的小目标细节保护",
+      "interest_score": 0.7794,
+      "positive_score": 0.0264,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "通过激活替换和消融分析视觉语言模型识别物体时的冗余信息通路，重点是模型内部可解释性。未考察域偏移下的特征稳定性，也没有目标检测或风格增强实验。",
+      "tldr": "论文在三个视觉语言模型上发现，视觉信息在早期已足以支持物体识别，但局部必要性更晚出现，并将这一差异解释为冗余视觉证据通路的作用。",
+      "tags": [
+        "interpretability",
+        "vision-language",
+        "activation-patching"
+      ]
+    },
+    {
+      "id": "2612.10653",
+      "title": "TRACE: Training-Free Activation-Steered Concept Erasure for Single-Stream Diffusion Transformers",
+      "abstract": "Concept erasure in single-stream diffusion transformers is challenging because text and image tokens share attention projections, making parameter-level modification prone to cross-modal interference. While recent efforts like Z-Erase address this coupling through stream-disentangled parameter optimization, they still rely on training additional adapters with limited effectiveness. We introduce TRACE (Training-Free Activation-Steered Concept Erasure), a framework that selectively intervenes on text-token activations entering shared Key and Value projections, without updating pretrained weights. TRACE extracts layer-specific concept directions from contrastive prompts and regulates their application through bounded token-wise alignment gating and a sampling-step schedule. A Top-1 direction bank further enables simultaneous multi-concept erasure. Experiments on Z-Image Turbo show effective concept erasure while faithfully preserving benign generation across diverse scenarios. Specifically, TRACE reduces the I2P nudity detection rate from 9.21% to 1.00% with negligible distributional drift. Under Qwen evaluation, TRACE achieves 97.50%-100% clean-conditioned erasure success across five diverse concept targets alongside 96.95% clean-conditioned joint erasure success for three targets. TRACE also shows improved resistance under the evaluated adversarial prompting protocols, with only 1.64% additional inference latency.",
+      "authors": [
+        "Wancheng Zhang",
+        "Juan Wen",
+        "Wanli Peng"
+      ],
+      "categories": [
+        "cs.CV"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8029,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.775,
+      "positive_score": 0.0279,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 2,
+      "matched_interests": [],
+      "reason": "研究通过文本激活干预擦除生成模型中的指定概念，重点是安全性与正常生成质量保持，而非用于训练检测器的风格转换或跨域鲁棒性。",
+      "tldr": "TRACE 无需训练即可干预单流扩散 Transformer 的文本激活，在多概念擦除和对抗提示测试中取得较高成功率，且仅增加少量推理延迟。",
+      "tags": [
+        "concept-erasure",
+        "diffusion-transformer",
+        "activation-steering"
+      ]
+    },
+    {
+      "id": "2612.09117",
+      "title": "Locality and redundancy: attempts at learning without end-to-end back-propagation",
+      "abstract": "Training neural networks without end-to-end back-propagation, using layer- or block-local objectives, can reduce memory and suit on-device and federated training. We report five lines of work toward this goal. Together, they suggest that local training has not yet converged on a recipe that matches back-propagation at scale. 1 (1) An information-preserving local objective for MLPs lets each block improve on the previous one. It matches a back-propagation baseline of the same size on MNIST and Fashion-MNIST and outperforms it on CIFAR-10 and CIFAR-100, partly because the baseline lacks normalisation, but this was shown only for small MLPs. (2) Greedily trained vision transformers saturate after three or four blocks: the best local variant reaches 37% on ImageNet-100 versus 60% for end-to-end training. (3) Iteratively refining a label embedding with a shared diffusion denoiser remains at chance accuracy on CIFAR-100, and a weight-shared recurrent self-supervised encoder gains nothing after its first step. (4) Parameter symmetries in contrastive MLPs explain most of the loss incurred when averaging independently initialised models, and a shared asymmetric prior removes it. (5) In federated learning, however, in both server-based and decentralised settings, symmetry matters only at the first merge, and the prior does not improve the final model. Two mechanisms recur: local objectives that are identical across depth produce redundant blocks, and symmetries matter only between models that have not yet been merged. We close with the methodological lessons and directions for future work, in the hope that these experiments help researchers in a field that still has ample room for progress.",
+      "authors": [
+        "Federico Rubbi",
+        "Nicola Garau",
+        "Nicola Conci",
+        "Kasim Sinan Yildirim",
+        "Giovanni Iacca"
+      ],
+      "categories": [
+        "cs.LG"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8193,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7908,
+      "positive_score": 0.0285,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 1,
+      "matched_interests": [],
+      "reason": "论文研究局部训练目标、参数对称性和无端到端反向传播的训练局限，主要实验为分类与联邦学习。没有涉及目标检测、域偏移处理或保语义的外观变换。",
+      "tldr": "论文汇总五条局部学习研究路线，发现其尚不能在规模化任务中匹敌端到端反向传播，并指出层间冗余和参数对称性等限制。",
+      "tags": [
+        "local-learning",
+        "optimization",
+        "federated-learning"
+      ]
+    },
+    {
+      "id": "2612.10616",
+      "title": "JoyInside-Perception-VL: Two-Stage Predictive-Encoder Self-Distillation for Codec-Based Video-Language Models",
+      "abstract": "Vision-language models (VLMs) have made substantial progress in video understanding and can support proactive interaction by interpreting successive visual observations. However, encoding each frame independently can increase response latency by introducing redundant visual tokens for unchanged scene content. The challenge is to reduce this redundancy while preserving subtle changes that reveal brief actions or state transitions. We introduce JoyInside-Perception-VL, a codec-based VLM that retains native visual tokens for reference frames and represents predictive frames with compact tokens encoding motion and prediction residuals. We train Qwen3.5-9B as a full-frame teacher for video understanding using supervised fine-tuning followed by group relative policy optimization. The student inherits the teacher's frozen backbone, and two-stage self-distillation updates only the student's predictive encoder (P-tokenizer). Without question-answer annotations, Stage A aligns the student's final-layer hidden state at the end of each predictive frame with the teacher's state at the corresponding frame boundary. Stage B distills the teacher's next-token distributions on shared prefixes from annotated or student-generated responses and minimizes cross-entropy on annotated answers. On seven of the nine video understanding benchmarks, the student's accuracy is within one percentage point of the teacher's. In a separate evaluation on 1,200 examples, the student uses 84.23% fewer visual tokens than the teacher. Under a shared per-example visual-token cap, its aggregate weighted score exceeds that of the strongest compression baseline by 3.04 percentage points. With reference frames and token count held fixed, replacing predictive tokens with those from another video reduces accuracy more on motion-dependent questions than on questions about static content.",
+      "authors": [
+        "YuJia Hu",
+        "LuYao Wang",
+        "JingYi Yuan",
+        "JingFu Sun",
+        "GangYi Li",
+        "ChenJun Ma",
+        "Ge Gao",
+        "JiaJun Liu",
+        "JiaWei Han",
+        "ZongHao Qi",
+        "TingTing Gao",
+        "JianYong Wang",
+        "Xu Yang"
+      ],
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "announce_type": "new",
+      "announced": "2026-12-08T05:00:00Z",
+      "coarse_score": 0.8024,
+      "coarse_match": "目标检测的单源域泛化",
+      "interest_score": 0.7745,
+      "positive_score": 0.028,
+      "negative_score": null,
+      "zotero_score": null,
+      "forced": false,
+      "llm_score": 1,
+      "matched_interests": [],
+      "reason": "论文聚焦视频语言模型的预测帧编码和视觉令牌压缩，虽然强调保留细微时序变化，但不研究目标检测、风格增强或视觉域泛化。",
+      "tldr": "该方法通过两阶段自蒸馏训练预测帧编码器，以运动和残差令牌替代完整帧编码，在多数视频理解基准上接近教师精度，并在单独评测中减少84.23%的视觉令牌。",
+      "tags": [
+        "video-language",
+        "token-compression",
+        "self-distillation"
+      ]
+    }
+  ],
+  "stats": {
+    "fetched": 1005,
+    "duplicates": 0,
+    "excluded": 0,
+    "candidates": 50,
+    "selected": 10,
+    "failed_batches": 0,
+    "degraded": false,
+    "llm_calls": 7,
+    "prompt_tokens": 41329,
+    "completion_tokens": 12068,
+    "duration_seconds": 438.4,
+    "feedback": {
+      "up": 0,
+      "down": 0,
+      "like": 0,
+      "dislike": 0,
+      "implicit": 1,
+      "positive": 1,
+      "negative": 0,
+      "muted": 0,
+      "synced": 0,
+      "sync_error": null
+    },
+    "zotero": null,
+    "deep_read": 1,
+    "deep_read_notes": []
+  },
+  "issue_number": 23,
+  "issue_url": "https://github.com/Chengnacheng/Paper-gleaner/issues/23",
+  "comment_ids": {
+    "2612.08738": 7516691058,
+    "2612.09967": 7516691725,
+    "2612.09726": 7516692438,
+    "2612.09646": 7516693103,
+    "2612.09990": 7516693789,
+    "2612.08219": 7516694502,
+    "2612.11709": 7516695092,
+    "2612.10540": 7516695736,
+    "2612.09394": 7516696438,
+    "2612.10546": 7516697106
+  },
+  "notifications": {},
+  "deep_reads": [
+    "2612.08738"
+  ]
+}
